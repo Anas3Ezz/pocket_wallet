@@ -49,5 +49,9 @@
     "homeRetryButton": "Try again",
     "@homeRetryButton": {
         "description": "Button that reloads Home after an error"
+    },
+    "homeErrorMessage": "Something went wrong",
+    "@homeErrorMessage": {
+        "description": "Shown when Home fails to load"
     }
 }

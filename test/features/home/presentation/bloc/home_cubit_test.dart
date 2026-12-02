@@ -52,10 +52,7 @@ void main() {
               .thenAnswer((_) async => const ApiFailure(Failure('error'))),
       build: () => HomeCubit(getHomeData),
       act: (cubit) => cubit.load(),
-      expect: () => [
-        isA<HomeLoading>(),
-        isA<HomeError>().having((s) => s.message, 'message', 'error'),
-      ],
+      expect: () => [isA<HomeLoading>(), isA<HomeError>()],
     );
   });
 }

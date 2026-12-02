@@ -14,7 +14,7 @@ class HomeCubit extends Cubit<HomeState> {
     final result = await _getHomeData();
     emit(switch (result) {
       ApiSuccess(:final data) => HomeLoaded(data),
-      ApiFailure(:final failure) => HomeError(failure.message),
+      ApiFailure() => const HomeError(),
     });
   }
 }

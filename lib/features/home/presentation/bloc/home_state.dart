@@ -15,7 +15,5 @@ final class HomeLoaded extends HomeState {
 }
 
 final class HomeError extends HomeState {
-  const HomeError(this.message);
-
-  final String message;
+  const HomeError();
 }

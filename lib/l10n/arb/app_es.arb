@@ -9,5 +9,6 @@
     "homeEmptySubtitle": "Tu actividad aparecerá aquí",
     "homeTransactionTo": "Para: {name}",
     "homeTransactionFrom": "De: {name}",
-    "homeRetryButton": "Reintentar"
+    "homeRetryButton": "Reintentar",
+    "homeErrorMessage": "Algo salió mal"
 }

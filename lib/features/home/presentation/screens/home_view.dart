@@ -14,7 +14,7 @@ class const HomeView({super.key}) extends StatelessWidget {
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) => switch (state) {
           HomeLoading() => const Center(child: CircularProgressIndicator()),
-          HomeError(:final message) => _HomeError(message: message),
+          HomeError() => const _HomeError(),
           HomeLoaded(:final data) => _HomeContent(data: data),
         },
       ),
@@ -42,15 +42,14 @@ class const _HomeContent({required final HomeData data})
   }
 }
 
-class const _HomeError({required final String message})
-    extends StatelessWidget {
+class const _HomeError() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message),
+          Text(context.l10n.homeErrorMessage),
           const SizedBox(height: 8),
           FilledButton(
             onPressed: () => context.read<HomeCubit>().load(),
