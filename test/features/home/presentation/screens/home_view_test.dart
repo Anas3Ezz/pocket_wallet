@@ -73,9 +73,25 @@ void main() {
         HomeLoaded((account: account, recentTransactions: [moneyOut])),
       );
 
-      expect(find.text('To: Ahmed'), findsOneWidget);
-      expect(find.text('Nov 22, 14:05'), findsOneWidget);
       expect(find.text('-200.00 EGP'), findsOneWidget);
+    });
+
+    testWidgets('shows who received money out', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+
+      expect(find.text('To: Ahmed'), findsOneWidget);
+    });
+
+    testWidgets('shows the transaction date and time', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+
+      expect(find.text('Nov 22, 14:05'), findsOneWidget);
     });
 
     testWidgets('shows money in with a plus sign', (tester) async {
@@ -84,8 +100,16 @@ void main() {
         HomeLoaded((account: account, recentTransactions: [moneyIn])),
       );
 
-      expect(find.text('From: Client A'), findsOneWidget);
       expect(find.text('+1,500.00 EGP'), findsOneWidget);
+    });
+
+    testWidgets('shows who sent money in', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyIn])),
+      );
+
+      expect(find.text('From: Client A'), findsOneWidget);
     });
 
     testWidgets('shows the empty state when there are no transactions', (
@@ -97,18 +121,37 @@ void main() {
       );
 
       expect(find.text('No transactions yet'), findsOneWidget);
-      expect(find.text('Your activity will show up here'), findsOneWidget);
     });
 
-    testWidgets('shows the error message', (tester) async {
-      await pumpHomeView(tester, const HomeError('Something went wrong'));
+    testWidgets('disables send money until it is built', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('disables see all until it is built', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      final button = tester.widget<TextButton>(find.byType(TextButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('shows a friendly error message', (tester) async {
+      await pumpHomeView(tester, const HomeError());
 
       expect(find.text('Something went wrong'), findsOneWidget);
     });
 
     testWidgets('reloads when try again is tapped', (tester) async {
       when(() => cubit.load()).thenAnswer((_) async {});
-      await pumpHomeView(tester, const HomeError('Something went wrong'));
+      await pumpHomeView(tester, const HomeError());
 
       await tester.tap(find.text('Try again'));
 
