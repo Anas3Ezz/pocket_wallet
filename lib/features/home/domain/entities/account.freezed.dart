@@ -15,8 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Account {
 
- String get id; String get holderName; String get phone;/// Owned by the server. Never computed from transactions in the app.
- Money get balance;
+ String get id; String get holderName; String get phone; Money get balance;
 /// Create a copy of Account
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -222,7 +221,6 @@ class _Account implements Account {
 @override final  String id;
 @override final  String holderName;
 @override final  String phone;
-/// Owned by the server. Never computed from transactions in the app.
 @override final  Money balance;
 
 /// Create a copy of Account

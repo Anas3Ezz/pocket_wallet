@@ -15,9 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Transaction {
 
- String get id; TransactionType get type;/// Always positive. [type] gives the direction.
- Money get amount;/// The person or business on the other side.
- String get counterparty; DateTime get createdAt;
+ String get id; TransactionType get type; Money get amount; String get counterparty; DateTime get createdAt;
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -223,9 +221,7 @@ class _Transaction implements Transaction {
 
 @override final  String id;
 @override final  TransactionType type;
-/// Always positive. [type] gives the direction.
 @override final  Money amount;
-/// The person or business on the other side.
 @override final  String counterparty;
 @override final  DateTime createdAt;
 
