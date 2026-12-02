@@ -1,0 +1,84 @@
+import 'package:pocket_wallet/core/money/money.dart';
+import 'package:pocket_wallet/core/network/api_result.dart';
+import 'package:pocket_wallet/features/home/domain/entities/account.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
+import 'package:pocket_wallet/features/home/domain/repos/home_repository.dart';
+
+class FakeHomeRepository implements HomeRepository {
+  @override
+  Future<ApiResult<Account>> getAccount() async {
+    return ApiSuccess(
+      Account(
+        id: 'acc-1',
+        holderName: 'Anas',
+        phone: '01000000000',
+        balance: Money.parse('1250.50'),
+      ),
+    );
+  }
+
+  @override
+  Future<ApiResult<List<Transaction>>> getTransactions() async {
+    return ApiSuccess([
+      _transaction(
+        '6',
+        TransactionType.moneyIn,
+        '50.00',
+        'Client C',
+        DateTime(2026, 11, 15, 10),
+      ),
+      _transaction(
+        '1',
+        TransactionType.moneyOut,
+        '200.00',
+        'Ahmed',
+        DateTime(2026, 11, 22, 14, 5),
+      ),
+      _transaction(
+        '3',
+        TransactionType.moneyOut,
+        '75.50',
+        'Mona',
+        DateTime(2026, 11, 20, 18, 12),
+      ),
+      _transaction(
+        '2',
+        TransactionType.moneyIn,
+        '1500.00',
+        'Client A',
+        DateTime(2026, 11, 21, 9, 30),
+      ),
+      _transaction(
+        '5',
+        TransactionType.moneyOut,
+        '300.00',
+        'Mom',
+        DateTime(2026, 11, 17, 20, 45),
+      ),
+      _transaction(
+        '4',
+        TransactionType.moneyIn,
+        '800.00',
+        'Client B',
+        DateTime(2026, 11, 18, 11),
+      ),
+    ]);
+  }
+
+  Transaction _transaction(
+    String id,
+    TransactionType type,
+    String amount,
+    String counterparty,
+    DateTime createdAt,
+  ) {
+    return Transaction(
+      id: id,
+      type: type,
+      amount: Money.parse(amount),
+      counterparty: counterparty,
+      createdAt: createdAt,
+    );
+  }
+}
