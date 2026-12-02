@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pocket_wallet/counter/counter.dart';
+import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
 
 class const App({super.key}) extends StatelessWidget {
@@ -14,7 +14,7 @@ class const App({super.key}) extends StatelessWidget {
       ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const CounterPage(),
+      home: const HomePage(),
     );
   }
 }
