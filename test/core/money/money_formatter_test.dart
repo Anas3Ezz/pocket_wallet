@@ -24,6 +24,10 @@ void main() {
       expect(Money.parse('-1500').format(), '-1,500.00 EGP');
     });
 
+    test('does not show a minus sign when it rounds to zero', () {
+      expect(Money.parse('-0.001').format(), '0.00 EGP');
+    });
+
     test('rounds to 2 decimal places', () {
       expect(Money.parse('10.005').format(), '10.01 EGP');
     });
