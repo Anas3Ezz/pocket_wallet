@@ -13,10 +13,12 @@ class GetHomeDataUseCase {
   final HomeRepository _repository;
 
   Future<ApiResult<HomeData>> call() async {
-    final accountResult = await _repository.getAccount();
-    final transactionsResult = await _repository.getTransactions();
+    final results = await (
+      _repository.getAccount(),
+      _repository.getTransactions(),
+    ).wait;
 
-    return switch ((accountResult, transactionsResult)) {
+    return switch (results) {
       (ApiFailure(:final failure), _) => ApiFailure(failure),
       (_, ApiFailure(:final failure)) => ApiFailure(failure),
       (ApiSuccess(data: final account), ApiSuccess(data: final transactions)) =>
