@@ -3,5 +3,15 @@
     "counterAppBarTitle": "Contador",
     "@counterAppBarTitle": {
         "description": "Texto mostrado en la AppBar de la página del contador"
-    }
+    },
+    "homeAppBarTitle": "Inicio",
+    "homeBalanceLabel": "Saldo",
+    "homeSendMoneyButton": "Enviar dinero",
+    "homeRecentTransactionsTitle": "Transacciones recientes",
+    "homeSeeAllButton": "Ver todo",
+    "homeEmptyTitle": "Aún no hay transacciones",
+    "homeEmptySubtitle": "Tu actividad aparecerá aquí",
+    "homeTransactionTo": "Para: {name}",
+    "homeTransactionFrom": "De: {name}",
+    "homeRetryButton": "Reintentar"
 }
