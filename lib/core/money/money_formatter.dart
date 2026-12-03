@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:pocket_wallet/core/money/money.dart';
 
 extension MoneyFormatter on Money {
@@ -9,7 +8,7 @@ extension MoneyFormatter on Money {
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (_) => ',',
     );
-    final sign = rounded < Decimal.zero ? '-' : '';
+    final sign = Money(rounded).isNegative ? '-' : '';
     return '$sign$grouped.$fraction $currency';
   }
 }

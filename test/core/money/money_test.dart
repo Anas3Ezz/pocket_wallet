@@ -24,5 +24,13 @@ void main() {
 
       expect(a.hashCode, b.hashCode);
     });
+
+    test('a negative amount is negative', () {
+      expect(Money.parse('-0.01').isNegative, isTrue);
+    });
+
+    test('zero is not negative', () {
+      expect(Money.parse('0').isNegative, isFalse);
+    });
   });
 }
