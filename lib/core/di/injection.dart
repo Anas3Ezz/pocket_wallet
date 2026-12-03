@@ -7,6 +7,7 @@ import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 final GetIt getIt = GetIt.instance;
 
 void configureDependencies() {
+  if (getIt.isRegistered<HomeRepository>()) return;
   getIt
     ..registerLazySingleton<HomeRepository>(FakeHomeRepository.new)
     ..registerLazySingleton(() => GetHomeDataUseCase(getIt()))
