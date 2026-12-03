@@ -53,5 +53,13 @@
     "homeErrorMessage": "Something went wrong",
     "@homeErrorMessage": {
         "description": "Shown when Home fails to load"
+    },
+    "homeErrorNetwork": "Check your internet connection and try again",
+    "@homeErrorNetwork": {
+        "description": "Shown when Home fails to load because of a network problem"
+    },
+    "homeErrorServer": "Our servers are having trouble, try again later",
+    "@homeErrorServer": {
+        "description": "Shown when Home fails to load because of a server problem"
     }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -49,10 +51,42 @@ void main() {
       'emits [loading, error] when the use case fails',
       setUp: () =>
           when(() => getHomeData())
-              .thenAnswer((_) async => const ApiFailure(Failure('error'))),
+              .thenAnswer((_) async => const ApiFailure(NetworkFailure())),
       build: () => HomeCubit(getHomeData),
       act: (cubit) => cubit.load(),
-      expect: () => [isA<HomeLoading>(), isA<HomeError>()],
+      expect: () => [
+        isA<HomeLoading>(),
+        isA<HomeError>().having(
+          (s) => s.failure,
+          'failure',
+          isA<NetworkFailure>(),
+        ),
+      ],
     );
+
+    test('does nothing when load is called after it is closed', () async {
+      final cubit = HomeCubit(getHomeData);
+      await cubit.close();
+
+      await cubit.load();
+
+      verifyNever(() => getHomeData());
+    });
+
+    test('does not emit after it is closed while loading', () async {
+      final completer = Completer<ApiResult<HomeData>>();
+      when(() => getHomeData()).thenAnswer((_) => completer.future);
+      final cubit = HomeCubit(getHomeData);
+      final states = <HomeState>[];
+      final subscription = cubit.stream.listen(states.add);
+
+      final loading = cubit.load();
+      await cubit.close();
+      completer.complete(ApiSuccess(data));
+      await loading;
+      await subscription.cancel();
+
+      expect(states.whereType<HomeLoaded>(), isEmpty);
+    });
   });
 }

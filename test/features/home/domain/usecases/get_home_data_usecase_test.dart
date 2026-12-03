@@ -81,7 +81,7 @@ void main() {
     });
 
     test('returns the failure when the account fails', () async {
-      const failure = Failure('account error');
+      const failure = NetworkFailure();
       when(() => repository.getAccount())
           .thenAnswer((_) async => const ApiFailure(failure));
       when(() => repository.getTransactions())
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('returns the failure when the transactions fail', () async {
-      const failure = Failure('transactions error');
+      const failure = ServerFailure();
       when(() => repository.getTransactions())
           .thenAnswer((_) async => const ApiFailure(failure));
 
@@ -101,5 +101,36 @@ void main() {
 
       expect((result as ApiFailure<HomeData>).failure, failure);
     });
+
+    test('returns the account failure when both calls fail', () async {
+      when(() => repository.getAccount())
+          .thenAnswer((_) async => const ApiFailure(NetworkFailure()));
+      when(() => repository.getTransactions())
+          .thenAnswer((_) async => const ApiFailure(ServerFailure()));
+
+      final result = await useCase();
+
+      expect((result as ApiFailure<HomeData>).failure, isA<NetworkFailure>());
+    });
+
+    test('returns an unknown failure when the repository throws', () async {
+      when(() => repository.getTransactions()).thenThrow(Exception('boom'));
+
+      final result = await useCase();
+
+      expect((result as ApiFailure<HomeData>).failure, isA<UnknownFailure>());
+    });
+
+    test(
+      'returns an unknown failure when a future completes with an error',
+      () async {
+        when(() => repository.getTransactions())
+            .thenAnswer((_) async => throw Exception('boom'));
+
+        final result = await useCase();
+
+        expect((result as ApiFailure<HomeData>).failure, isA<UnknownFailure>());
+      },
+    );
   });
 }

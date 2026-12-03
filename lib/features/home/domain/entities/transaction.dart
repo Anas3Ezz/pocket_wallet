@@ -6,7 +6,8 @@ part 'transaction.freezed.dart';
 
 @freezed
 abstract class Transaction with _$Transaction {
-  const factory Transaction({
+  @Assert('!amount.isNegative', 'amount must not be negative')
+  factory Transaction({
     required String id,
     required TransactionType type,
     required Money amount,

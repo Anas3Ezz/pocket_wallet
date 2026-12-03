@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pocket_wallet/core/money/money.dart';
 import 'package:pocket_wallet/core/money/money_formatter.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
@@ -13,7 +12,7 @@ class const TransactionTile({required final Transaction transaction, super.key})
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final isMoneyIn = transaction.type == TransactionType.moneyIn;
-    final amount = Money(transaction.amount.amount.abs()).format();
+    final amount = transaction.amount.format();
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -26,7 +25,7 @@ class const TransactionTile({required final Transaction transaction, super.key})
             : l10n.homeTransactionTo(transaction.counterparty),
       ),
       subtitle: Text(
-        DateFormat('MMM d, HH:mm', locale).format(transaction.createdAt),
+        DateFormat.MMMd(locale).add_Hm().format(transaction.createdAt),
       ),
       trailing: Text(
         '${isMoneyIn ? '+' : '-'}$amount',

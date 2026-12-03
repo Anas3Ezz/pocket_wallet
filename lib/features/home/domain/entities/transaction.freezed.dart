@@ -216,7 +216,7 @@ return $default(_that.id,_that.type,_that.amount,_that.counterparty,_that.create
 
 
 class _Transaction implements Transaction {
-  const _Transaction({required this.id, required this.type, required this.amount, required this.counterparty, required this.createdAt});
+   _Transaction({required this.id, required this.type, required this.amount, required this.counterparty, required this.createdAt}): assert(!amount.isNegative, 'amount must not be negative');
   
 
 @override final  String id;

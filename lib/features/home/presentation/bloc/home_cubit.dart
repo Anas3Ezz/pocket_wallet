@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
 
@@ -10,11 +11,13 @@ class HomeCubit extends Cubit<HomeState> {
   final GetHomeDataUseCase _getHomeData;
 
   Future<void> load() async {
+    if (isClosed) return;
     emit(const HomeLoading());
     final result = await _getHomeData();
+    if (isClosed) return;
     emit(switch (result) {
       ApiSuccess(:final data) => HomeLoaded(data),
-      ApiFailure() => const HomeError(),
+      ApiFailure(:final failure) => HomeError(failure),
     });
   }
 }

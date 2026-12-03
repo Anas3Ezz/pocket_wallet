@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/money/money.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
@@ -91,7 +92,7 @@ void main() {
         HomeLoaded((account: account, recentTransactions: [moneyOut])),
       );
 
-      expect(find.text('Nov 22, 14:05'), findsOneWidget);
+      expect(find.text('Nov 22 14:05'), findsOneWidget);
     });
 
     testWidgets('shows money in with a plus sign', (tester) async {
@@ -144,14 +145,45 @@ void main() {
     });
 
     testWidgets('shows a friendly error message', (tester) async {
-      await pumpHomeView(tester, const HomeError());
+      await pumpHomeView(tester, const HomeError(UnknownFailure()));
 
       expect(find.text('Something went wrong'), findsOneWidget);
     });
 
+    testWidgets('shows a network error message', (tester) async {
+      await pumpHomeView(tester, const HomeError(NetworkFailure()));
+
+      expect(
+        find.text('Check your internet connection and try again'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows a server error message', (tester) async {
+      await pumpHomeView(tester, const HomeError(ServerFailure()));
+
+      expect(
+        find.text('Our servers are having trouble, try again later'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the transaction in Spanish', (tester) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        locale: const Locale('es'),
+      );
+
+      expect(find.text('Para: Ahmed'), findsOneWidget);
+      expect(find.text('22 nov 14:05'), findsOneWidget);
+    });
+
     testWidgets('reloads when try again is tapped', (tester) async {
       when(() => cubit.load()).thenAnswer((_) async {});
-      await pumpHomeView(tester, const HomeError());
+      await pumpHomeView(tester, const HomeError(UnknownFailure()));
 
       await tester.tap(find.text('Try again'));
 
