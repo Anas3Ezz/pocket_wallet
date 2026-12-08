@@ -22,7 +22,19 @@ void main() {
     });
 
     test('rejects a negative amount', () {
-      expect(() => transactionOf('-10'), throwsAssertionError);
+      expect(() => transactionOf('-10'), throwsArgumentError);
+    });
+
+    test('is equal to a transaction with the same values', () {
+      expect(transactionOf('10'), transactionOf('10'));
+    });
+
+    test('has the same hashCode as an equal transaction', () {
+      expect(transactionOf('10').hashCode, transactionOf('10').hashCode);
+    });
+
+    test('is not equal to a transaction with a different amount', () {
+      expect(transactionOf('10'), isNot(transactionOf('11')));
     });
   });
 }
