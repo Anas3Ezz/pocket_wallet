@@ -112,25 +112,5 @@ void main() {
 
       expect((result as ApiFailure<HomeData>).failure, isA<NetworkFailure>());
     });
-
-    test('returns an unknown failure when the repository throws', () async {
-      when(() => repository.getTransactions()).thenThrow(Exception('boom'));
-
-      final result = await useCase();
-
-      expect((result as ApiFailure<HomeData>).failure, isA<UnknownFailure>());
-    });
-
-    test(
-      'returns an unknown failure when a future completes with an error',
-      () async {
-        when(() => repository.getTransactions())
-            .thenAnswer((_) async => throw Exception('boom'));
-
-        final result = await useCase();
-
-        expect((result as ApiFailure<HomeData>).failure, isA<UnknownFailure>());
-      },
-    );
   });
 }

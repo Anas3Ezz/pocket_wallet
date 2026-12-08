@@ -13,11 +13,21 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> load() async {
     if (isClosed) return;
     emit(const HomeLoading());
-    final result = await _getHomeData();
+    final next = await _fetch();
     if (isClosed) return;
-    emit(switch (result) {
-      ApiSuccess(:final data) => HomeLoaded(data),
-      ApiFailure(:final failure) => HomeError(failure),
-    });
+    emit(next);
+  }
+
+  Future<HomeState> _fetch() async {
+    try {
+      final result = await _getHomeData();
+      return switch (result) {
+        ApiSuccess(:final data) => HomeLoaded(data),
+        ApiFailure(:final failure) => HomeError(failure),
+      };
+    } on Object catch (error, stackTrace) {
+      addError(error, stackTrace);
+      return const HomeError(UnknownFailure());
+    }
   }
 }

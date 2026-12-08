@@ -1,4 +1,3 @@
-import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
@@ -14,15 +13,10 @@ class GetHomeDataUseCase {
   final HomeRepository _repository;
 
   Future<ApiResult<HomeData>> call() async {
-    final (ApiResult<Account>, ApiResult<List<Transaction>>) results;
-    try {
-      results = await (
-        _repository.getAccount(),
-        _repository.getTransactions(),
-      ).wait;
-    } on Object {
-      return const ApiFailure(UnknownFailure());
-    }
+    final results = await (
+      _repository.getAccount(),
+      _repository.getTransactions(),
+    ).wait;
 
     return switch (results) {
       (ApiFailure(:final failure), _) => ApiFailure(failure),

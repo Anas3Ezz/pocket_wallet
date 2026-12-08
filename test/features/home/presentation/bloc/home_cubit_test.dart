@@ -64,6 +64,22 @@ void main() {
       ],
     );
 
+    blocTest<HomeCubit, HomeState>(
+      'emits [loading, unknown error] and reports the error when it throws',
+      setUp: () => when(() => getHomeData()).thenThrow(Exception('boom')),
+      build: () => HomeCubit(getHomeData),
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        isA<HomeLoading>(),
+        isA<HomeError>().having(
+          (s) => s.failure,
+          'failure',
+          isA<UnknownFailure>(),
+        ),
+      ],
+      errors: () => [isA<Exception>()],
+    );
+
     test('does nothing when load is called after it is closed', () async {
       final cubit = HomeCubit(getHomeData);
       await cubit.close();
