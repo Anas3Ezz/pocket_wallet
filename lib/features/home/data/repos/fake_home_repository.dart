@@ -2,6 +2,7 @@ import 'package:pocket_wallet/core/money/money.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_amount.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
 import 'package:pocket_wallet/features/home/domain/repos/home_repository.dart';
 
@@ -76,7 +77,7 @@ class FakeHomeRepository implements HomeRepository {
     return Transaction(
       id: id,
       type: type,
-      amount: Money.parse(amount),
+      amount: TransactionAmount(Money.parse(amount)),
       counterparty: counterparty,
       createdAt: createdAt,
     );

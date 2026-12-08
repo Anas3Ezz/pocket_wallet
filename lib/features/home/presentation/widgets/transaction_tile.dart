@@ -12,7 +12,7 @@ class const TransactionTile({required final Transaction transaction, super.key})
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final isMoneyIn = transaction.type == TransactionType.moneyIn;
-    final amount = transaction.amount.format();
+    final amount = transaction.amount.value.format();
 
     return ListTile(
       contentPadding: EdgeInsets.zero,

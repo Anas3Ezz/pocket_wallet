@@ -7,6 +7,7 @@ import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/money/money.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_amount.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_view.dart';
@@ -28,7 +29,7 @@ void main() {
   final moneyOut = Transaction(
     id: '1',
     type: TransactionType.moneyOut,
-    amount: Money.parse('200'),
+    amount: TransactionAmount(Money.parse('200')),
     counterparty: 'Ahmed',
     createdAt: DateTime(2026, 11, 22, 14, 5),
   );
@@ -36,7 +37,7 @@ void main() {
   final moneyIn = Transaction(
     id: '2',
     type: TransactionType.moneyIn,
-    amount: Money.parse('1500'),
+    amount: TransactionAmount(Money.parse('1500')),
     counterparty: 'Client A',
     createdAt: DateTime(2026, 11, 21, 9, 30),
   );

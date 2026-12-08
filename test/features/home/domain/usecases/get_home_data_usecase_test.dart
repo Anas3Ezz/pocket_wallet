@@ -5,6 +5,7 @@ import 'package:pocket_wallet/core/money/money.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_amount.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
 import 'package:pocket_wallet/features/home/domain/repos/home_repository.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
@@ -25,7 +26,7 @@ void main() {
   Transaction transactionOnDay(int day) => Transaction(
     id: '$day',
     type: TransactionType.moneyOut,
-    amount: Money.parse('10'),
+    amount: TransactionAmount(Money.parse('10')),
     counterparty: 'Ahmed',
     createdAt: DateTime(2026, 11, day),
   );
