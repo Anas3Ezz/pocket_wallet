@@ -32,5 +32,13 @@ void main() {
     test('zero is not negative', () {
       expect(Money.parse('0').isNegative, isFalse);
     });
+
+    test('a smaller amount is less than a larger one', () {
+      expect(Money.parse('0.99') < Money.parse('1'), isTrue);
+    });
+
+    test('an amount is not less than an equal one', () {
+      expect(Money.parse('1') < Money.parse('1.00'), isFalse);
+    });
   });
 }

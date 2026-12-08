@@ -16,6 +16,8 @@ class const Money(final Decimal amount) {
   /// Returns the sum of this and [other].
   Money operator +(Money other) => Money(amount + other.amount);
 
+  bool operator <(Money other) => amount < other.amount;
+
   @override
   bool operator ==(Object other) => other is Money && other.amount == amount;
 
