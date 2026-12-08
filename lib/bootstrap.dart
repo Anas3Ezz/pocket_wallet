@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
+import 'package:pocket_wallet/core/di/injection.dart';
 
 class const AppBlocObserver() extends BlocObserver {
   @override
@@ -25,7 +26,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
 
   Bloc.observer = const AppBlocObserver();
 
-  // Add cross-flavor configuration here
+  configureDependencies();
 
   runApp(await builder());
 }

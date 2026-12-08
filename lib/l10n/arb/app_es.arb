@@ -1,7 +1,16 @@
 {
     "@@locale": "es",
-    "counterAppBarTitle": "Contador",
-    "@counterAppBarTitle": {
-        "description": "Texto mostrado en la AppBar de la página del contador"
-    }
+    "homeAppBarTitle": "Inicio",
+    "homeBalanceLabel": "Saldo",
+    "homeSendMoneyButton": "Enviar dinero",
+    "homeRecentTransactionsTitle": "Transacciones recientes",
+    "homeSeeAllButton": "Ver todo",
+    "homeEmptyTitle": "Aún no hay transacciones",
+    "homeEmptySubtitle": "Tu actividad aparecerá aquí",
+    "homeTransactionTo": "Para: {name}",
+    "homeTransactionFrom": "De: {name}",
+    "homeRetryButton": "Reintentar",
+    "homeErrorMessage": "Algo salió mal",
+    "homeErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
+    "homeErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde"
 }

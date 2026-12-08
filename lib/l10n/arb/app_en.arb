@@ -1,7 +1,65 @@
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
+    "homeAppBarTitle": "Home",
+    "@homeAppBarTitle": {
+        "description": "Title of the Home page"
+    },
+    "homeBalanceLabel": "Balance",
+    "@homeBalanceLabel": {
+        "description": "Label above the balance amount"
+    },
+    "homeSendMoneyButton": "Send money",
+    "@homeSendMoneyButton": {
+        "description": "Button that opens Send money"
+    },
+    "homeRecentTransactionsTitle": "Recent transactions",
+    "@homeRecentTransactionsTitle": {
+        "description": "Title of the recent transactions section"
+    },
+    "homeSeeAllButton": "See all",
+    "@homeSeeAllButton": {
+        "description": "Button that opens the full transaction history"
+    },
+    "homeEmptyTitle": "No transactions yet",
+    "@homeEmptyTitle": {
+        "description": "Shown when there are no transactions"
+    },
+    "homeEmptySubtitle": "Your activity will show up here",
+    "@homeEmptySubtitle": {
+        "description": "Shown under the empty transactions title"
+    },
+    "homeTransactionTo": "To: {name}",
+    "@homeTransactionTo": {
+        "description": "Who received money from the user",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "homeTransactionFrom": "From: {name}",
+    "@homeTransactionFrom": {
+        "description": "Who sent money to the user",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "homeRetryButton": "Try again",
+    "@homeRetryButton": {
+        "description": "Button that reloads Home after an error"
+    },
+    "homeErrorMessage": "Something went wrong",
+    "@homeErrorMessage": {
+        "description": "Shown when Home fails to load"
+    },
+    "homeErrorNetwork": "Check your internet connection and try again",
+    "@homeErrorNetwork": {
+        "description": "Shown when Home fails to load because of a network problem"
+    },
+    "homeErrorServer": "Our servers are having trouble, try again later",
+    "@homeErrorServer": {
+        "description": "Shown when Home fails to load because of a server problem"
     }
 }

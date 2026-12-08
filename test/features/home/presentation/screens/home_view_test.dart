@@ -1,0 +1,194 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pocket_wallet/core/error/failure.dart';
+import 'package:pocket_wallet/core/money/money.dart';
+import 'package:pocket_wallet/features/home/domain/entities/account.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_amount.dart';
+import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
+import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
+import 'package:pocket_wallet/features/home/presentation/screens/home_view.dart';
+
+import '../../../../helpers/helpers.dart';
+
+class _MockHomeCubit extends MockCubit<HomeState> implements HomeCubit;
+
+void main() {
+  late _MockHomeCubit cubit;
+
+  final account = Account(
+    id: 'acc-1',
+    holderName: 'Anas',
+    phone: '01000000000',
+    balance: Money.parse('1250.50'),
+  );
+
+  final moneyOut = Transaction(
+    id: '1',
+    type: TransactionType.moneyOut,
+    amount: TransactionAmount(Money.parse('200')),
+    counterparty: 'Ahmed',
+    createdAt: DateTime(2026, 11, 22, 14, 5),
+  );
+
+  final moneyIn = Transaction(
+    id: '2',
+    type: TransactionType.moneyIn,
+    amount: TransactionAmount(Money.parse('1500')),
+    counterparty: 'Client A',
+    createdAt: DateTime(2026, 11, 21, 9, 30),
+  );
+
+  setUp(() {
+    cubit = _MockHomeCubit();
+  });
+
+  Future<void> pumpHomeView(WidgetTester tester, HomeState state) {
+    when(() => cubit.state).thenReturn(state);
+    return tester.pumpApp(
+      BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+    );
+  }
+
+  group('HomeView', () {
+    testWidgets('shows a progress indicator while loading', (tester) async {
+      await pumpHomeView(tester, const HomeLoading());
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('shows the formatted balance', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      expect(find.text('1,250.50 EGP'), findsOneWidget);
+    });
+
+    testWidgets('shows money out with a minus sign', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+
+      expect(find.text('-200.00 EGP'), findsOneWidget);
+    });
+
+    testWidgets('shows who received money out', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+
+      expect(find.text('To: Ahmed'), findsOneWidget);
+    });
+
+    testWidgets('shows the transaction date and time', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+
+      expect(find.text('Nov 22 14:05'), findsOneWidget);
+    });
+
+    testWidgets('shows money in with a plus sign', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyIn])),
+      );
+
+      expect(find.text('+1,500.00 EGP'), findsOneWidget);
+    });
+
+    testWidgets('shows who sent money in', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: [moneyIn])),
+      );
+
+      expect(find.text('From: Client A'), findsOneWidget);
+    });
+
+    testWidgets('shows the empty state when there are no transactions', (
+      tester,
+    ) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      expect(find.text('No transactions yet'), findsOneWidget);
+    });
+
+    testWidgets('disables send money until it is built', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      final button = tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('disables see all until it is built', (tester) async {
+      await pumpHomeView(
+        tester,
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+
+      final button = tester.widget<TextButton>(find.byType(TextButton));
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('shows a friendly error message', (tester) async {
+      await pumpHomeView(tester, const HomeError(UnknownFailure()));
+
+      expect(find.text('Something went wrong'), findsOneWidget);
+    });
+
+    testWidgets('shows a network error message', (tester) async {
+      await pumpHomeView(tester, const HomeError(NetworkFailure()));
+
+      expect(
+        find.text('Check your internet connection and try again'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows a server error message', (tester) async {
+      await pumpHomeView(tester, const HomeError(ServerFailure()));
+
+      expect(
+        find.text('Our servers are having trouble, try again later'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the transaction in Spanish', (tester) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        locale: const Locale('es'),
+      );
+
+      expect(find.text('Para: Ahmed'), findsOneWidget);
+      expect(find.text('22 nov 14:05'), findsOneWidget);
+    });
+
+    testWidgets('reloads when try again is tapped', (tester) async {
+      when(() => cubit.load()).thenAnswer((_) async {});
+      await pumpHomeView(tester, const HomeError(UnknownFailure()));
+
+      await tester.tap(find.text('Try again'));
+
+      verify(() => cubit.load()).called(1);
+    });
+  });
+}

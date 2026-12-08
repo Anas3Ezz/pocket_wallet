@@ -11,8 +11,12 @@ class const Money(final Decimal amount) {
   /// Throws a [FormatException] if [value] is not a valid number.
   factory parse(String value) => Money(Decimal.parse(value));
 
+  bool get isNegative => amount < Decimal.zero;
+
   /// Returns the sum of this and [other].
   Money operator +(Money other) => Money(amount + other.amount);
+
+  bool operator <(Money other) => amount < other.amount;
 
   @override
   bool operator ==(Object other) => other is Money && other.amount == amount;
