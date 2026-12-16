@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/app.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
@@ -22,6 +23,17 @@ void main() {
 
       expect(_currentPath(), AppRoutes.login);
       expect(find.byType(HomePage), findsNothing);
+    });
+
+    testWidgets('opens the code screen after a code is sent', (tester) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), '01012345678');
+      await tester.tap(find.text('Send code'));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.otp);
     });
 
     testWidgets('keeps a PIN-less user on create pin', (tester) async {

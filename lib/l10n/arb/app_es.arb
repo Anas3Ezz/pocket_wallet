@@ -12,5 +12,13 @@
     "homeRetryButton": "Reintentar",
     "homeErrorMessage": "Algo salió mal",
     "homeErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
-    "homeErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde"
+    "homeErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
+    "loginAppBarTitle": "Iniciar sesión",
+    "loginPhoneLabel": "Número de móvil",
+    "loginSendCodeButton": "Enviar código",
+    "loginErrorInvalidPhone": "Introduce un número de móvil egipcio válido",
+    "loginErrorLockedOut": "Demasiados intentos. Inténtalo de nuevo en 2 horas",
+    "loginErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
+    "loginErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
+    "loginErrorUnknown": "Algo salió mal"
 }

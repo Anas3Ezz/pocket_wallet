@@ -61,5 +61,37 @@
     "homeErrorServer": "Our servers are having trouble, try again later",
     "@homeErrorServer": {
         "description": "Shown when Home fails to load because of a server problem"
+    },
+    "loginAppBarTitle": "Log in",
+    "@loginAppBarTitle": {
+        "description": "Title of the Login page"
+    },
+    "loginPhoneLabel": "Mobile number",
+    "@loginPhoneLabel": {
+        "description": "Label of the phone number field"
+    },
+    "loginSendCodeButton": "Send code",
+    "@loginSendCodeButton": {
+        "description": "Button that sends the login code by SMS"
+    },
+    "loginErrorInvalidPhone": "Enter a valid Egyptian mobile number",
+    "@loginErrorInvalidPhone": {
+        "description": "Shown when the phone number is not a valid Egyptian mobile number"
+    },
+    "loginErrorLockedOut": "Too many tries. Try again in 2 hours",
+    "@loginErrorLockedOut": {
+        "description": "Shown when the phone number is locked after too many codes"
+    },
+    "loginErrorNetwork": "Check your internet connection and try again",
+    "@loginErrorNetwork": {
+        "description": "Shown when the code can't be sent because of a network problem"
+    },
+    "loginErrorServer": "Our servers are having trouble, try again later",
+    "@loginErrorServer": {
+        "description": "Shown when the code can't be sent because of a server problem"
+    },
+    "loginErrorUnknown": "Something went wrong",
+    "@loginErrorUnknown": {
+        "description": "Shown when the code can't be sent for an unknown reason"
     }
 }
