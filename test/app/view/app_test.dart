@@ -1,7 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pocket_wallet/app/app.dart';
+import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
+import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
+
+GoRouter get _router => getIt<GoRouter>();
+
+String _currentPath() => _router.routeInformationProvider.value.uri.path;
 
 void main() {
   setUp(configureDependencies);
@@ -9,14 +16,42 @@ void main() {
   tearDown(getIt.reset);
 
   group('App', () {
-    testWidgets('renders HomePage', (tester) async {
+    testWidgets('opens login when logged out', (tester) async {
       await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.login);
+      expect(find.byType(HomePage), findsNothing);
+    });
+
+    testWidgets('keeps a PIN-less user on create pin', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: false);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      _router.go(AppRoutes.home);
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.createPin);
+    });
+
+    testWidgets('sends a logged-in user from login to home', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      _router.go(AppRoutes.login);
+      await tester.pumpAndSettle();
+
       expect(find.byType(HomePage), findsOneWidget);
     });
 
-    testWidgets('shows the fake balance on Home', (tester) async {
+    testWidgets('shows the fake balance on home', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+
       await tester.pumpWidget(const App());
-      await tester.pump();
+      await tester.pumpAndSettle();
+
       expect(find.text('1,250.50 EGP'), findsOneWidget);
     });
   });

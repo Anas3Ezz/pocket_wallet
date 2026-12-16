@@ -1,4 +1,6 @@
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pocket_wallet/app/router/app_router.dart';
 import 'package:pocket_wallet/features/auth/data/repos/fake_auth_repository.dart';
 import 'package:pocket_wallet/features/auth/domain/repos/auth_repository.dart';
 import 'package:pocket_wallet/features/auth/domain/usecases/save_pin_usecase.dart';
@@ -22,5 +24,9 @@ void configureDependencies() {
     ..registerLazySingleton(() => SendCodeUseCase(getIt()))
     ..registerLazySingleton(() => VerifyCodeUseCase(getIt()))
     ..registerLazySingleton(() => SavePinUseCase(getIt()))
-    ..registerLazySingleton(AuthCubit.new);
+    ..registerLazySingleton(AuthCubit.new)
+    ..registerLazySingleton<GoRouter>(
+      () => createAppRouter(getIt()),
+      dispose: (router) => router.dispose(),
+    );
 }
