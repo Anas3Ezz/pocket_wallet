@@ -1,0 +1,1 @@
+enum SendCodeResult { sent, lockedOut }
