@@ -32,6 +32,7 @@ void main() {
     OtpState state = const OtpState(),
   ]) {
     when(() => cubit.state).thenReturn(state);
+    tester.usePhoneScreen();
     return tester.pumpApp(
       BlocProvider<OtpCubit>.value(
         value: cubit,

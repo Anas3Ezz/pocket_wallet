@@ -7,6 +7,8 @@ import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
 
+import '../../helpers/helpers.dart';
+
 GoRouter get _router => getIt<GoRouter>();
 
 String _currentPath() => _router.routeInformationProvider.value.uri.path;
@@ -50,13 +52,14 @@ void main() {
     });
 
     testWidgets('opens home after the PIN is created', (tester) async {
+      tester.usePhoneScreen();
       getIt<AuthCubit>().codeVerified(hasPin: false);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), '482915');
+      await tester.tapPin('482915');
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '482915');
+      await tester.tapPin('482915');
       await tester.pumpAndSettle();
 
       expect(find.byType(HomePage), findsOneWidget);

@@ -62,13 +62,9 @@
     "@homeErrorServer": {
         "description": "Shown when Home fails to load because of a server problem"
     },
-    "loginAppBarTitle": "Log in",
-    "@loginAppBarTitle": {
-        "description": "Title of the Login page"
-    },
-    "loginPhoneLabel": "Mobile number",
+    "loginPhoneLabel": "10 1234 5678",
     "@loginPhoneLabel": {
-        "description": "Label of the phone number field"
+        "description": "Example number shown in the empty phone field"
     },
     "loginSendCodeButton": "Send code",
     "@loginSendCodeButton": {
@@ -94,10 +90,6 @@
     "@loginErrorUnknown": {
         "description": "Shown when the code can't be sent for an unknown reason"
     },
-    "otpAppBarTitle": "Enter code",
-    "@otpAppBarTitle": {
-        "description": "Title of the code page"
-    },
     "otpSentTo": "We sent a 6-digit code to {phone}",
     "@otpSentTo": {
         "description": "Tells the user where the code was sent",
@@ -106,10 +98,6 @@
                 "type": "String"
             }
         }
-    },
-    "otpCodeLabel": "Code",
-    "@otpCodeLabel": {
-        "description": "Label of the code field"
     },
     "otpExpiresIn": "Code expires in {time}",
     "@otpExpiresIn": {
@@ -161,10 +149,6 @@
     "@otpErrorUnknown": {
         "description": "Shown when the code can't be checked for an unknown reason"
     },
-    "createPinAppBarTitle": "Create PIN",
-    "@createPinAppBarTitle": {
-        "description": "Title of the create PIN page"
-    },
     "createPinEnterTitle": "Choose a 6-digit PIN",
     "@createPinEnterTitle": {
         "description": "Shown when the user enters a new PIN"
@@ -172,10 +156,6 @@
     "createPinConfirmTitle": "Enter the same PIN again",
     "@createPinConfirmTitle": {
         "description": "Shown when the user confirms the new PIN"
-    },
-    "createPinLabel": "PIN",
-    "@createPinLabel": {
-        "description": "Label of the PIN field"
     },
     "createPinErrorWeak": "This PIN is easy to guess. Choose another one",
     "@createPinErrorWeak": {
@@ -196,5 +176,21 @@
     "createPinErrorUnknown": "Something went wrong",
     "@createPinErrorUnknown": {
         "description": "Shown when the PIN can't be saved for an unknown reason"
+    },
+    "loginTitle": "Welcome to Pocket Wallet",
+    "@loginTitle": {
+        "description": "Heading of the Login page"
+    },
+    "loginSubtitle": "Enter your mobile number and we'll send you a code to log in",
+    "@loginSubtitle": {
+        "description": "Text under the Login heading"
+    },
+    "otpTitle": "Enter the code",
+    "@otpTitle": {
+        "description": "Heading of the code page"
+    },
+    "createPinSubtitle": "You'll use it to open your wallet and confirm payments",
+    "@createPinSubtitle": {
+        "description": "Text under the create PIN heading"
     }
 }

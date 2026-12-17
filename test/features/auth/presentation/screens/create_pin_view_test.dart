@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/create_pin_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/create_pin_view.dart';
@@ -29,6 +28,7 @@ void main() {
     CreatePinState state = const CreatePinState(),
   ]) {
     when(() => cubit.state).thenReturn(state);
+    tester.usePhoneScreen();
     return tester.pumpApp(
       BlocProvider<CreatePinCubit>.value(
         value: cubit,
@@ -41,7 +41,7 @@ void main() {
     testWidgets('enters the PIN once 6 digits are typed', (tester) async {
       await pumpCreatePinView(tester);
 
-      await tester.enterText(find.byType(TextField), '482915');
+      await tester.tapPin('482915');
 
       verify(() => cubit.enterPin('482915')).called(1);
     });
@@ -49,7 +49,7 @@ void main() {
     testWidgets('confirms the PIN on the confirm step', (tester) async {
       await pumpCreatePinView(tester, confirming);
 
-      await tester.enterText(find.byType(TextField), '482915');
+      await tester.tapPin('482915');
 
       verify(() => cubit.confirmPin('482915')).called(1);
     });
