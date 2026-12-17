@@ -154,7 +154,23 @@ void main() {
         build: build,
         seed: () => const OtpState(secondsSinceSent: 119),
         act: (cubit) => cubit.tick(),
-        expect: () => [_state(OtpStatus.idle), _state(OtpStatus.expired)],
+        expect: () => [
+          _state(OtpStatus.idle),
+          _state(OtpStatus.expired)
+              .having((s) => s.secondsSinceSent, 'secondsSinceSent', 120),
+        ],
+      );
+
+      blocTest<OtpCubit, OtpState>(
+        'does not expire again after the lifetime',
+        build: build,
+        seed: () =>
+            const OtpState(status: OtpStatus.expired, secondsSinceSent: 120),
+        act: (cubit) => cubit.tick(),
+        expect: () => [
+          _state(OtpStatus.expired)
+              .having((s) => s.secondsSinceSent, 'secondsSinceSent', 121),
+        ],
       );
 
       blocTest<OtpCubit, OtpState>(

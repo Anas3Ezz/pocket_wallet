@@ -132,6 +132,17 @@ void main() {
       expect(resendButton(tester).onPressed, isNotNull);
     });
 
+    testWidgets('keeps resend disabled when no resends are left', (
+      tester,
+    ) async {
+      await pumpOtpView(
+        tester,
+        const OtpState(resendsLeft: 0, secondsSinceSent: 60),
+      );
+
+      expect(resendButton(tester).onPressed, isNull);
+    });
+
     testWidgets('shows the wrong code message', (tester) async {
       await pumpOtpView(tester, const OtpState(status: OtpStatus.wrongCode));
 
