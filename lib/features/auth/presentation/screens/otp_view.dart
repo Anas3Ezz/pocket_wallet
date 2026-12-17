@@ -29,10 +29,12 @@ class _OtpViewState extends State<OtpView> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => _secondsSinceSent.value++,
-    );
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _secondsSinceSent.value++;
+      if (_secondsSinceSent.value == _codeLifetimeSeconds) {
+        context.read<OtpCubit>().codeExpired();
+      }
+    });
   }
 
   @override
@@ -61,7 +63,7 @@ class _OtpViewState extends State<OtpView> {
           SnackBar(content: Text(context.l10n.loginErrorLockedOut)),
         );
         context.go(AppRoutes.login);
-      case OtpStatus.wrongCode:
+      case OtpStatus.wrongCode || OtpStatus.error:
         _codeController.clear();
       case OtpStatus.codeResent:
         _codeController.clear();
@@ -69,8 +71,7 @@ class _OtpViewState extends State<OtpView> {
       case OtpStatus.idle ||
           OtpStatus.loading ||
           OtpStatus.expired ||
-          OtpStatus.tooManyTries ||
-          OtpStatus.error:
+          OtpStatus.tooManyTries:
         break;
     }
   }

@@ -49,6 +49,10 @@ class OtpCubit extends Cubit<OtpState> {
     }
   }
 
+  void codeExpired() => _emitStatus(
+    state.resendsLeft == 0 ? OtpStatus.lockedOut : OtpStatus.expired,
+  );
+
   OtpStatus _statusFor(VerifyCodeResult result) {
     final noResendsLeft = state.resendsLeft == 0;
     return switch (result) {

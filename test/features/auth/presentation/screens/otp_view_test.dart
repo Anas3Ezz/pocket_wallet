@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,6 +86,27 @@ void main() {
 
       expect(find.text('Code expired'), findsOneWidget);
       expect(codeField(tester).enabled, isFalse);
+    });
+
+    testWidgets('tells the cubit when the code expires', (tester) async {
+      await pumpOtpView(tester);
+
+      await tester.pump(const Duration(seconds: 120));
+
+      verify(() => cubit.codeExpired()).called(1);
+    });
+
+    testWidgets('clears the code after an error', (tester) async {
+      final states = StreamController<OtpState>();
+      addTearDown(states.close);
+      whenListen(cubit, states.stream, initialState: const OtpState());
+      await pumpOtpView(tester);
+      await tester.enterText(find.byType(TextField), '12345');
+
+      states.add(const OtpState(status: OtpStatus.error));
+      await tester.pump();
+
+      expect(find.text('12345'), findsNothing);
     });
 
     testWidgets('disables resend for the first 60 seconds', (tester) async {

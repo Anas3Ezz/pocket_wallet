@@ -138,6 +138,23 @@ void main() {
       );
     });
 
+    group('codeExpired', () {
+      blocTest<OtpCubit, OtpState>(
+        'emits expired when resends are left',
+        build: build,
+        act: (cubit) => cubit.codeExpired(),
+        expect: () => [_state(OtpStatus.expired)],
+      );
+
+      blocTest<OtpCubit, OtpState>(
+        'emits lockedOut when the last code expires',
+        build: build,
+        seed: () => const OtpState(resendsLeft: 0),
+        act: (cubit) => cubit.codeExpired(),
+        expect: () => [_state(OtpStatus.lockedOut, resendsLeft: 0)],
+      );
+    });
+
     group('resend', () {
       blocTest<OtpCubit, OtpState>(
         'emits codeResent and uses one resend',
