@@ -6,16 +6,24 @@ import 'package:pocket_wallet/l10n/l10n.dart';
 class const App({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.fromSeed(seedColor: Colors.deepPurple);
     return MaterialApp.router(
-      theme: ThemeData(
-        colorScheme: colorScheme,
-        appBarTheme: AppBarTheme(backgroundColor: colorScheme.inversePrimary),
-        useMaterial3: true,
-      ),
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: getIt<GoRouter>(),
     );
   }
+}
+
+ThemeData _theme(Brightness brightness) {
+  final colorScheme = ColorScheme.fromSeed(
+    seedColor: Colors.deepPurple,
+    brightness: brightness,
+  );
+  return ThemeData(
+    colorScheme: colorScheme,
+    appBarTheme: AppBarTheme(backgroundColor: colorScheme.inversePrimary),
+    useMaterial3: true,
+  );
 }

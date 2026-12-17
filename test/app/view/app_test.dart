@@ -96,6 +96,19 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
     });
 
+    testWidgets('uses the dark theme when the phone is in dark mode', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(Scaffold));
+      expect(Theme.of(context).brightness, Brightness.dark);
+    });
+
     testWidgets('shows the fake balance on home', (tester) async {
       getIt<AuthCubit>().codeVerified(hasPin: true);
 
