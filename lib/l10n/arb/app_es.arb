@@ -33,5 +33,14 @@
     "otpErrorTooManyTries": "Demasiados intentos. Solicita un código nuevo",
     "otpErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
     "otpErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
-    "otpErrorUnknown": "Algo salió mal"
+    "otpErrorUnknown": "Algo salió mal",
+    "createPinAppBarTitle": "Crear PIN",
+    "createPinEnterTitle": "Elige un PIN de 6 dígitos",
+    "createPinConfirmTitle": "Introduce el mismo PIN otra vez",
+    "createPinLabel": "PIN",
+    "createPinErrorWeak": "Este PIN es fácil de adivinar. Elige otro",
+    "createPinErrorMismatch": "Los PIN no coinciden. Inténtalo de nuevo",
+    "createPinErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
+    "createPinErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
+    "createPinErrorUnknown": "Algo salió mal"
 }

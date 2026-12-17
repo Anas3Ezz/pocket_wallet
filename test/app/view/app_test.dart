@@ -49,6 +49,19 @@ void main() {
       expect(_currentPath(), AppRoutes.createPin);
     });
 
+    testWidgets('opens home after the PIN is created', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: false);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), '482915');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '482915');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
     testWidgets('sends the code screen to login without a phone', (
       tester,
     ) async {

@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/auth_status.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:pocket_wallet/features/auth/presentation/screens/create_pin_page.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/login_page.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/otp_page.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
@@ -37,7 +37,7 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       ),
       GoRoute(
         path: AppRoutes.createPin,
-        builder: (_, _) => const Placeholder(),
+        builder: (_, _) => const CreatePinPage(),
       ),
       GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage()),
     ],

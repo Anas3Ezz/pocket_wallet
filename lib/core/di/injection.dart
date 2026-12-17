@@ -7,6 +7,7 @@ import 'package:pocket_wallet/features/auth/domain/usecases/save_pin_usecase.dar
 import 'package:pocket_wallet/features/auth/domain/usecases/send_code_usecase.dart';
 import 'package:pocket_wallet/features/auth/domain/usecases/verify_code_usecase.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:pocket_wallet/features/auth/presentation/bloc/create_pin_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/login_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/otp_cubit.dart';
 import 'package:pocket_wallet/features/home/data/repos/fake_home_repository.dart';
@@ -29,6 +30,7 @@ void configureDependencies() {
     ..registerLazySingleton(AuthCubit.new)
     ..registerFactory(() => LoginCubit(getIt()))
     ..registerFactory(() => OtpCubit(getIt(), getIt()))
+    ..registerFactory(() => CreatePinCubit(getIt()))
     ..registerLazySingleton<GoRouter>(
       () => createAppRouter(getIt()),
       dispose: (router) => router.dispose(),

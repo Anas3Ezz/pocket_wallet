@@ -160,5 +160,41 @@
     "otpErrorUnknown": "Something went wrong",
     "@otpErrorUnknown": {
         "description": "Shown when the code can't be checked for an unknown reason"
+    },
+    "createPinAppBarTitle": "Create PIN",
+    "@createPinAppBarTitle": {
+        "description": "Title of the create PIN page"
+    },
+    "createPinEnterTitle": "Choose a 6-digit PIN",
+    "@createPinEnterTitle": {
+        "description": "Shown when the user enters a new PIN"
+    },
+    "createPinConfirmTitle": "Enter the same PIN again",
+    "@createPinConfirmTitle": {
+        "description": "Shown when the user confirms the new PIN"
+    },
+    "createPinLabel": "PIN",
+    "@createPinLabel": {
+        "description": "Label of the PIN field"
+    },
+    "createPinErrorWeak": "This PIN is easy to guess. Choose another one",
+    "@createPinErrorWeak": {
+        "description": "Shown for all-same or sequential PINs"
+    },
+    "createPinErrorMismatch": "PINs don't match. Try again",
+    "@createPinErrorMismatch": {
+        "description": "Shown when the confirmation differs from the first PIN"
+    },
+    "createPinErrorNetwork": "Check your internet connection and try again",
+    "@createPinErrorNetwork": {
+        "description": "Shown when the PIN can't be saved because of a network problem"
+    },
+    "createPinErrorServer": "Our servers are having trouble, try again later",
+    "@createPinErrorServer": {
+        "description": "Shown when the PIN can't be saved because of a server problem"
+    },
+    "createPinErrorUnknown": "Something went wrong",
+    "@createPinErrorUnknown": {
+        "description": "Shown when the PIN can't be saved for an unknown reason"
     }
 }
