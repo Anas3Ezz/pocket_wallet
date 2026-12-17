@@ -28,15 +28,15 @@ class const _HomeContent({required final HomeData data})
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         BalanceCard(balance: data.account.balance),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         FilledButton(
           onPressed: null,
           child: Text(context.l10n.homeSendMoneyButton),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 32),
         RecentTransactions(transactions: data.recentTransactions),
       ],
     );

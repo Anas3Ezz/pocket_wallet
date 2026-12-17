@@ -48,6 +48,7 @@ void main() {
 
   Future<void> pumpHomeView(WidgetTester tester, HomeState state) {
     when(() => cubit.state).thenReturn(state);
+    tester.usePhoneScreen();
     return tester.pumpApp(
       BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
     );

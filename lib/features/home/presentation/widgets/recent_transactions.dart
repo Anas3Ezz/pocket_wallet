@@ -14,22 +14,34 @@ class const RecentTransactions({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              l10n.homeRecentTransactionsTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+            Expanded(
+              child: Text(
+                l10n.homeRecentTransactionsTitle,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
             TextButton(onPressed: null, child: Text(l10n.homeSeeAllButton)),
           ],
         ),
-        if (transactions.isEmpty)
-          const _EmptyTransactions()
-        else
-          for (final transaction in transactions) ...[
-            TransactionTile(transaction: transaction),
-            const Divider(height: 1),
-          ],
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: transactions.isEmpty
+                ? const _EmptyTransactions()
+                : Column(
+                    children: [
+                      for (final (index, transaction)
+                          in transactions.indexed) ...[
+                        if (index > 0) const Divider(),
+                        TransactionTile(transaction: transaction),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
       ],
     );
   }
@@ -39,17 +51,26 @@ class const _EmptyTransactions() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    return Card.outlined(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            Text(l10n.homeEmptyTitle, style: textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(l10n.homeEmptySubtitle, style: textTheme.bodySmall),
-          ],
-        ),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          Icon(
+            Icons.receipt_long_rounded,
+            size: 40,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 12),
+          Text(l10n.homeEmptyTitle, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            l10n.homeEmptySubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

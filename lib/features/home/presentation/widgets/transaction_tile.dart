@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/core/money/money_formatter.dart';
+import 'package:pocket_wallet/core/theme/app_theme.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
@@ -10,27 +11,49 @@ class const TransactionTile({required final Transaction transaction, super.key})
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toString();
     final isMoneyIn = transaction.type == TransactionType.moneyIn;
     final amount = transaction.amount.value.format();
+    final accent = isMoneyIn
+        ? AppColors.success
+        : theme.colorScheme.onSurfaceVariant;
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        child: Icon(isMoneyIn ? Icons.arrow_downward : Icons.arrow_upward),
+      leading: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(
+          isMoneyIn ? Icons.south_west_rounded : Icons.north_east_rounded,
+          color: accent,
+          size: 20,
+        ),
       ),
       title: Text(
         isMoneyIn
             ? l10n.homeTransactionFrom(transaction.counterparty)
             : l10n.homeTransactionTo(transaction.counterparty),
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
       ),
       subtitle: Text(
         DateFormat.MMMd(locale).add_Hm().format(transaction.createdAt),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
       trailing: Text(
         '${isMoneyIn ? '+' : '-'}$amount',
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(fontWeight: FontWeight.bold),
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: isMoneyIn ? AppColors.success : theme.colorScheme.onSurface,
+        ),
       ),
     );
   }
