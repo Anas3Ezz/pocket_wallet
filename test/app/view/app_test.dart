@@ -36,6 +36,31 @@ void main() {
       expect(_currentPath(), AppRoutes.otp);
     });
 
+    testWidgets('opens create pin after the correct code', (tester) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '01012345678');
+      await tester.tap(find.text('Send code'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.createPin);
+    });
+
+    testWidgets('sends the code screen to login without a phone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      _router.go(AppRoutes.otp);
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.login);
+    });
+
     testWidgets('keeps a PIN-less user on create pin', (tester) async {
       getIt<AuthCubit>().codeVerified(hasPin: false);
       await tester.pumpWidget(const App());

@@ -93,5 +93,72 @@
     "loginErrorUnknown": "Something went wrong",
     "@loginErrorUnknown": {
         "description": "Shown when the code can't be sent for an unknown reason"
+    },
+    "otpAppBarTitle": "Enter code",
+    "@otpAppBarTitle": {
+        "description": "Title of the code page"
+    },
+    "otpSentTo": "We sent a 6-digit code to {phone}",
+    "@otpSentTo": {
+        "description": "Tells the user where the code was sent",
+        "placeholders": {
+            "phone": {
+                "type": "String"
+            }
+        }
+    },
+    "otpCodeLabel": "Code",
+    "@otpCodeLabel": {
+        "description": "Label of the code field"
+    },
+    "otpExpiresIn": "Code expires in {time}",
+    "@otpExpiresIn": {
+        "description": "Countdown until the code expires, like 1:59",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "otpExpired": "Code expired",
+    "@otpExpired": {
+        "description": "Shown when the countdown reaches zero"
+    },
+    "otpResendButton": "Resend code",
+    "@otpResendButton": {
+        "description": "Button that sends a new code"
+    },
+    "otpResendIn": "Resend code in {seconds}s",
+    "@otpResendIn": {
+        "description": "Shown until the code can be resent",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "otpErrorWrongCode": "Incorrect code. Try again",
+    "@otpErrorWrongCode": {
+        "description": "Shown when the code is wrong"
+    },
+    "otpErrorExpired": "Code expired. Request a new code",
+    "@otpErrorExpired": {
+        "description": "Shown when the code is older than 2 minutes"
+    },
+    "otpErrorTooManyTries": "Too many tries. Request a new code",
+    "@otpErrorTooManyTries": {
+        "description": "Shown after 5 wrong codes"
+    },
+    "otpErrorNetwork": "Check your internet connection and try again",
+    "@otpErrorNetwork": {
+        "description": "Shown when the code can't be checked because of a network problem"
+    },
+    "otpErrorServer": "Our servers are having trouble, try again later",
+    "@otpErrorServer": {
+        "description": "Shown when the code can't be checked because of a server problem"
+    },
+    "otpErrorUnknown": "Something went wrong",
+    "@otpErrorUnknown": {
+        "description": "Shown when the code can't be checked for an unknown reason"
     }
 }

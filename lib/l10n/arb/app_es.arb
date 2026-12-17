@@ -20,5 +20,18 @@
     "loginErrorLockedOut": "Demasiados intentos. Inténtalo de nuevo en 2 horas",
     "loginErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
     "loginErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
-    "loginErrorUnknown": "Algo salió mal"
+    "loginErrorUnknown": "Algo salió mal",
+    "otpAppBarTitle": "Introduce el código",
+    "otpSentTo": "Enviamos un código de 6 dígitos a {phone}",
+    "otpCodeLabel": "Código",
+    "otpExpiresIn": "El código caduca en {time}",
+    "otpExpired": "Código caducado",
+    "otpResendButton": "Reenviar código",
+    "otpResendIn": "Reenviar código en {seconds}s",
+    "otpErrorWrongCode": "Código incorrecto. Inténtalo de nuevo",
+    "otpErrorExpired": "Código caducado. Solicita uno nuevo",
+    "otpErrorTooManyTries": "Demasiados intentos. Solicita un código nuevo",
+    "otpErrorNetwork": "Revisa tu conexión a internet e inténtalo de nuevo",
+    "otpErrorServer": "Nuestros servidores tienen problemas, inténtalo más tarde",
+    "otpErrorUnknown": "Algo salió mal"
 }

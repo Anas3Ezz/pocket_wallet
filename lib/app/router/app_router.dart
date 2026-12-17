@@ -4,6 +4,7 @@ import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/auth_status.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/login_page.dart';
+import 'package:pocket_wallet/features/auth/presentation/screens/otp_page.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
 
 GoRouter createAppRouter(AuthCubit authCubit) {
@@ -25,7 +26,14 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       GoRoute(
         path: AppRoutes.login,
         builder: (_, _) => const LoginPage(),
-        routes: [GoRoute(path: 'otp', builder: (_, _) => const Placeholder())],
+        routes: [
+          GoRoute(
+            path: 'otp',
+            redirect: (_, state) =>
+                state.extra is String ? null : AppRoutes.login,
+            builder: (_, state) => OtpPage(phone: state.extra! as String),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.createPin,
