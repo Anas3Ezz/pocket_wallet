@@ -20,7 +20,7 @@ void main() {
 
   setUp(() {
     cubit = _MockCreatePinCubit();
-    when(() => cubit.confirmPin(any())).thenAnswer((_) async {});
+    when(() => cubit.pinCompleted(any())).thenAnswer((_) async {});
   });
 
   Future<void> pumpCreatePinView(
@@ -38,20 +38,20 @@ void main() {
   }
 
   group('CreatePinView', () {
-    testWidgets('enters the PIN once 6 digits are typed', (tester) async {
+    testWidgets('sends the PIN once 6 digits are typed', (tester) async {
       await pumpCreatePinView(tester);
 
       await tester.tapPin('482915');
 
-      verify(() => cubit.enterPin('482915')).called(1);
+      verify(() => cubit.pinCompleted('482915')).called(1);
     });
 
-    testWidgets('confirms the PIN on the confirm step', (tester) async {
-      await pumpCreatePinView(tester, confirming);
+    testWidgets('does not send fewer than 6 digits', (tester) async {
+      await pumpCreatePinView(tester);
 
-      await tester.tapPin('482915');
+      await tester.tapPin('48291');
 
-      verify(() => cubit.confirmPin('482915')).called(1);
+      verifyNever(() => cubit.pinCompleted(any()));
     });
 
     testWidgets('asks for the PIN again on the confirm step', (tester) async {

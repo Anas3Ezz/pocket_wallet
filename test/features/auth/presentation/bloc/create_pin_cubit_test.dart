@@ -35,7 +35,7 @@ void main() {
     blocTest<CreatePinCubit, CreatePinState>(
       'moves to confirm for a strong PIN',
       build: build,
-      act: (cubit) => cubit.enterPin(pin),
+      act: (cubit) => cubit.pinCompleted(pin),
       expect: () => [
         _state(
           CreatePinStep.confirm,
@@ -47,7 +47,7 @@ void main() {
     blocTest<CreatePinCubit, CreatePinState>(
       'stays on enter for a weak PIN',
       build: build,
-      act: (cubit) => cubit.enterPin('123456'),
+      act: (cubit) => cubit.pinCompleted('123456'),
       expect: () => [_state(CreatePinStep.enter, CreatePinStatus.weakPin)],
     );
 
@@ -55,7 +55,7 @@ void main() {
       'emits mismatch and saves nothing when the PINs differ',
       build: build,
       seed: () => confirming,
-      act: (cubit) => cubit.confirmPin('482916'),
+      act: (cubit) => cubit.pinCompleted('482916'),
       expect: () => [_state(CreatePinStep.confirm, CreatePinStatus.mismatch)],
       verify: (_) => verifyNever(() => savePin(any())),
     );
@@ -67,7 +67,7 @@ void main() {
               .thenAnswer((_) async => const ApiSuccess(null)),
       build: build,
       seed: () => confirming,
-      act: (cubit) => cubit.confirmPin(pin),
+      act: (cubit) => cubit.pinCompleted(pin),
       expect: () => [
         _state(CreatePinStep.confirm, CreatePinStatus.saving),
         _state(CreatePinStep.confirm, CreatePinStatus.saved),
@@ -81,7 +81,7 @@ void main() {
               .thenAnswer((_) async => const ApiFailure(NetworkFailure())),
       build: build,
       seed: () => confirming,
-      act: (cubit) => cubit.confirmPin(pin),
+      act: (cubit) => cubit.pinCompleted(pin),
       expect: () => [
         _state(CreatePinStep.confirm, CreatePinStatus.saving),
         _state(

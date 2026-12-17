@@ -25,13 +25,7 @@ class _CreatePinViewState extends State<CreatePinView> {
   void _onPinChanged(String pin) {
     setState(() => _pin = pin);
     if (pin.length != _pinLength) return;
-    final cubit = context.read<CreatePinCubit>();
-    switch (cubit.state.step) {
-      case CreatePinStep.enter:
-        cubit.enterPin(pin);
-      case CreatePinStep.confirm:
-        unawaited(cubit.confirmPin(pin));
-    }
+    unawaited(context.read<CreatePinCubit>().pinCompleted(pin));
   }
 
   void _onStateChanged(BuildContext context, CreatePinState state) {

@@ -11,7 +11,16 @@ class CreatePinCubit extends Cubit<CreatePinState> {
 
   final SavePinUseCase _savePin;
 
-  void enterPin(String pin) {
+  Future<void> pinCompleted(String pin) async {
+    switch (state.step) {
+      case CreatePinStep.enter:
+        _enterPin(pin);
+      case CreatePinStep.confirm:
+        await _confirmPin(pin);
+    }
+  }
+
+  void _enterPin(String pin) {
     if (!isStrongPin(pin)) {
       emit(const CreatePinState(status: CreatePinStatus.weakPin));
       return;
@@ -19,7 +28,7 @@ class CreatePinCubit extends Cubit<CreatePinState> {
     emit(CreatePinState(step: CreatePinStep.confirm, firstPin: pin));
   }
 
-  Future<void> confirmPin(String pin) async {
+  Future<void> _confirmPin(String pin) async {
     if (pin != state.firstPin) {
       emit(_confirm(CreatePinStatus.mismatch));
       return;
