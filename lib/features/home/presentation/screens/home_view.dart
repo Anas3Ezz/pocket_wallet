@@ -1,6 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocket_wallet/app/router/app_routes.dart';
+import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/core/error/failure.dart';
+import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/balance_card.dart';
@@ -11,7 +15,19 @@ class const HomeView({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.homeAppBarTitle)),
+      appBar: AppBar(
+        title: Text(context.l10n.homeAppBarTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout_rounded),
+            tooltip: context.l10n.homeLogoutTooltip,
+            onPressed: () {
+              getIt<AuthCubit>().logout();
+              context.go(AppRoutes.login);
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) => switch (state) {
           HomeLoading() => const Center(child: CircularProgressIndicator()),

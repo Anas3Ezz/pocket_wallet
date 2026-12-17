@@ -4,6 +4,10 @@
     "@homeAppBarTitle": {
         "description": "Title of the Home page"
     },
+    "homeLogoutTooltip": "Log out",
+    "@homeLogoutTooltip": {
+        "description": "Tooltip of the log out button on the Home page"
+    },
     "homeBalanceLabel": "Balance",
     "@homeBalanceLabel": {
         "description": "Label above the balance amount"

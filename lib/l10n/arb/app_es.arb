@@ -1,6 +1,7 @@
 {
     "@@locale": "es",
     "homeAppBarTitle": "Inicio",
+    "homeLogoutTooltip": "Cerrar sesión",
     "homeBalanceLabel": "Saldo",
     "homeSendMoneyButton": "Enviar dinero",
     "homeRecentTransactionsTitle": "Transacciones recientes",

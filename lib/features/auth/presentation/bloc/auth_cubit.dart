@@ -8,4 +8,6 @@ class AuthCubit extends Cubit<AuthStatus> {
       emit(hasPin ? AuthStatus.authenticated : AuthStatus.pinRequired);
 
   void pinSaved() => emit(AuthStatus.authenticated);
+
+  void logout() => emit(AuthStatus.unauthenticated);
 }

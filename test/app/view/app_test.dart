@@ -99,6 +99,30 @@ void main() {
       expect(find.byType(HomePage), findsOneWidget);
     });
 
+    testWidgets('opens login after logout', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Log out'));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.login);
+    });
+
+    testWidgets('keeps a logged-out user away from home', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Log out'));
+      await tester.pumpAndSettle();
+
+      _router.go(AppRoutes.home);
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.login);
+    });
+
     testWidgets('uses the dark theme when the phone is in dark mode', (
       tester,
     ) async {

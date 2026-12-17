@@ -30,5 +30,13 @@ void main() {
       act: (cubit) => cubit.pinSaved(),
       expect: () => [AuthStatus.authenticated],
     );
+
+    blocTest<AuthCubit, AuthStatus>(
+      'emits unauthenticated on logout',
+      build: AuthCubit.new,
+      seed: () => AuthStatus.authenticated,
+      act: (cubit) => cubit.logout(),
+      expect: () => [AuthStatus.unauthenticated],
+    );
   });
 }
