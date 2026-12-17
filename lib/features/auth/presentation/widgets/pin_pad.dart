@@ -44,7 +44,7 @@ class const PinPad({
               ),
           ],
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: 24),
         for (final row in const [
           ['1', '2', '3'],
           ['4', '5', '6'],
@@ -81,12 +81,12 @@ class const _Key({
     final textTheme = Theme.of(context).textTheme;
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(4),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(40),
           child: SizedBox(
-            height: 64,
+            height: 56,
             child: Center(
               child: label != null
                   ? Text(

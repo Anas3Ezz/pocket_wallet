@@ -196,9 +196,12 @@ class const _TimerPill({
           children: [
             Icon(Icons.schedule_rounded, size: 16, color: color),
             const SizedBox(width: 6),
-            Text(
-              text,
-              style: theme.textTheme.labelLarge?.copyWith(color: color),
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge?.copyWith(color: color),
+              ),
             ),
           ],
         ),

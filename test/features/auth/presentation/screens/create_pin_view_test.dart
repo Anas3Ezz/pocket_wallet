@@ -28,7 +28,7 @@ void main() {
     CreatePinState state = const CreatePinState(),
   ]) {
     when(() => cubit.state).thenReturn(state);
-    tester.usePhoneScreen();
+    tester.useSmallPhoneScreen();
     return tester.pumpApp(
       BlocProvider<CreatePinCubit>.value(
         value: cubit,

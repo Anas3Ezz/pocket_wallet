@@ -13,7 +13,7 @@ void main() {
     bool enabled = true,
   }) {
     changed = null;
-    tester.usePhoneScreen();
+    tester.useSmallPhoneScreen();
     return tester.pumpApp(
       Scaffold(
         body: PinPad(

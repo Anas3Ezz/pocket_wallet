@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 extension TapPin on WidgetTester {
-  void usePhoneScreen() {
+  void useSmallPhoneScreen() {
     view
-      ..physicalSize = const Size(1170, 2532)
+      ..physicalSize = const Size(960, 1704)
       ..devicePixelRatio = 3;
     addTearDown(view.reset);
   }

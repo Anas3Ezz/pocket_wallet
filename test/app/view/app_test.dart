@@ -52,7 +52,7 @@ void main() {
     });
 
     testWidgets('opens home after the PIN is created', (tester) async {
-      tester.usePhoneScreen();
+      tester.useSmallPhoneScreen();
       getIt<AuthCubit>().codeVerified(hasPin: false);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();

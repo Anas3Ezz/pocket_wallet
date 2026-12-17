@@ -68,41 +68,60 @@ class _CreatePinViewState extends State<CreatePinView> {
           builder: (context, state) {
             final saving = state.status == CreatePinStatus.saving;
             final errorText = _errorText(l10n, state);
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-              children: [
-                AuthHeader(
-                  icon: Icons.lock_outline_rounded,
-                  title: state.step == CreatePinStep.enter
-                      ? l10n.createPinEnterTitle
-                      : l10n.createPinConfirmTitle,
-                  subtitle: l10n.createPinSubtitle,
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  height: 24,
-                  child: Center(
-                    child: saving
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : Text(
-                            errorText ?? '',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.error,
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AuthHeader(
+                            icon: Icons.lock_outline_rounded,
+                            title: state.step == CreatePinStep.enter
+                                ? l10n.createPinEnterTitle
+                                : l10n.createPinConfirmTitle,
+                            subtitle: l10n.createPinSubtitle,
+                          ),
+                          const SizedBox(height: 24),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 24),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: saving
+                                  ? const Center(
+                                      heightFactor: 1,
+                                      child: SizedBox.square(
+                                        dimension: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                        ),
+                                      ),
+                                    )
+                                  : Text(
+                                      errorText ?? '',
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: theme.colorScheme.error,
+                                          ),
+                                    ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                PinPad(
-                  value: _pin,
-                  enabled: !saving,
-                  hasError: errorText != null && _pin.isEmpty,
-                  onChanged: _onPinChanged,
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  PinPad(
+                    value: _pin,
+                    enabled: !saving,
+                    hasError: errorText != null && _pin.isEmpty,
+                    onChanged: _onPinChanged,
+                  ),
+                ],
+              ),
             );
           },
         ),

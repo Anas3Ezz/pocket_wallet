@@ -20,7 +20,7 @@ void main() {
 
   Future<void> pumpLoginView(WidgetTester tester, LoginState state) {
     when(() => cubit.state).thenReturn(state);
-    tester.usePhoneScreen();
+    tester.useSmallPhoneScreen();
     return tester.pumpApp(
       BlocProvider<LoginCubit>.value(value: cubit, child: const LoginView()),
     );
