@@ -13,8 +13,6 @@ import 'package:pocket_wallet/features/auth/presentation/widgets/code_input.dart
 import 'package:pocket_wallet/l10n/l10n.dart';
 
 const _codeLength = 6;
-const _codeLifetimeSeconds = 120;
-const _resendAfterSeconds = 60;
 
 class const OtpView({required final String phone, super.key})
     extends StatefulWidget {
@@ -24,24 +22,20 @@ class const OtpView({required final String phone, super.key})
 
 class _OtpViewState extends State<OtpView> {
   final _codeController = TextEditingController();
-  final _secondsSinceSent = ValueNotifier<int>(0);
   late final Timer _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _secondsSinceSent.value++;
-      if (_secondsSinceSent.value == _codeLifetimeSeconds) {
-        context.read<OtpCubit>().codeExpired();
-      }
-    });
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => context.read<OtpCubit>().tick(),
+    );
   }
 
   @override
   void dispose() {
     _timer.cancel();
-    _secondsSinceSent.dispose();
     _codeController.dispose();
     super.dispose();
   }
@@ -64,11 +58,8 @@ class _OtpViewState extends State<OtpView> {
           SnackBar(content: Text(context.l10n.loginErrorLockedOut)),
         );
         context.go(AppRoutes.login);
-      case OtpStatus.wrongCode || OtpStatus.error:
+      case OtpStatus.wrongCode || OtpStatus.error || OtpStatus.codeResent:
         _codeController.clear();
-      case OtpStatus.codeResent:
-        _codeController.clear();
-        _secondsSinceSent.value = 0;
       case OtpStatus.idle ||
           OtpStatus.loading ||
           OtpStatus.expired ||
@@ -98,6 +89,7 @@ class _OtpViewState extends State<OtpView> {
       appBar: AppBar(),
       body: SafeArea(
         child: BlocConsumer<OtpCubit, OtpState>(
+          listenWhen: (previous, current) => previous.status != current.status,
           listener: _onStateChanged,
           builder: (context, state) {
             final loading = state.status == OtpStatus.loading;
@@ -105,67 +97,59 @@ class _OtpViewState extends State<OtpView> {
                 state.status == OtpStatus.expired ||
                 state.status == OtpStatus.tooManyTries;
             final errorText = _errorText(l10n, state);
-            return ValueListenableBuilder<int>(
-              valueListenable: _secondsSinceSent,
-              builder: (context, seconds, _) {
-                final expiresIn = _codeLifetimeSeconds - seconds;
-                final resendIn = _resendAfterSeconds - seconds;
-                final canResend =
-                    !loading && resendIn <= 0 && state.resendsLeft > 0;
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  children: [
-                    AuthHeader(
-                      icon: Icons.sms_outlined,
-                      title: l10n.otpTitle,
-                      subtitle: l10n.otpSentTo(_formatPhone(widget.phone)),
+            final expiresIn = state.expiresIn;
+            final resendIn = state.resendIn;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              children: [
+                AuthHeader(
+                  icon: Icons.sms_outlined,
+                  title: l10n.otpTitle,
+                  subtitle: l10n.otpSentTo(_formatPhone(widget.phone)),
+                ),
+                const SizedBox(height: 40),
+                CodeInput(
+                  controller: _codeController,
+                  enabled: !loading && !needsNewCode && expiresIn > 0,
+                  hasError: errorText != null,
+                  onChanged: _onCodeChanged,
+                ),
+                if (errorText != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    errorText,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
                     ),
-                    const SizedBox(height: 40),
-                    CodeInput(
-                      controller: _codeController,
-                      enabled: !loading && !needsNewCode && expiresIn > 0,
-                      hasError: errorText != null,
-                      onChanged: _onCodeChanged,
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Center(
+                  child: _TimerPill(
+                    text: expiresIn > 0
+                        ? l10n.otpExpiresIn(_formatSeconds(expiresIn))
+                        : l10n.otpExpired,
+                    expired: expiresIn <= 0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    onPressed: state.canResend
+                        ? () => context.read<OtpCubit>().resend(widget.phone)
+                        : null,
+                    child: Text(
+                      resendIn > 0
+                          ? l10n.otpResendIn(resendIn)
+                          : l10n.otpResendButton,
                     ),
-                    if (errorText != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        errorText,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    Center(
-                      child: _TimerPill(
-                        text: expiresIn > 0
-                            ? l10n.otpExpiresIn(_formatSeconds(expiresIn))
-                            : l10n.otpExpired,
-                        expired: expiresIn <= 0,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Center(
-                      child: TextButton(
-                        onPressed: canResend
-                            ? () =>
-                                  context.read<OtpCubit>().resend(widget.phone)
-                            : null,
-                        child: Text(
-                          resendIn > 0
-                              ? l10n.otpResendIn(resendIn)
-                              : l10n.otpResendButton,
-                        ),
-                      ),
-                    ),
-                    if (loading) ...[
-                      const SizedBox(height: 32),
-                      const Center(child: CircularProgressIndicator()),
-                    ],
-                  ],
-                );
-              },
+                  ),
+                ),
+                if (loading) ...[
+                  const SizedBox(height: 32),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ],
             );
           },
         ),

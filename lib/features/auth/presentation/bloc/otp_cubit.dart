@@ -12,6 +12,8 @@ class OtpCubit extends Cubit<OtpState> {
   OtpCubit(this._verifyCode, this._sendCode) : super(const OtpState());
 
   static const maxResends = 3;
+  static const codeLifetimeSeconds = 120;
+  static const resendAfterSeconds = 60;
 
   final VerifyCodeUseCase _verifyCode;
   final SendCodeUseCase _sendCode;
@@ -49,7 +51,20 @@ class OtpCubit extends Cubit<OtpState> {
     }
   }
 
-  void codeExpired() => _emitStatus(
+  void tick() {
+    final seconds = state.secondsSinceSent + 1;
+    emit(
+      OtpState(
+        status: state.status,
+        resendsLeft: state.resendsLeft,
+        failure: state.failure,
+        secondsSinceSent: seconds,
+      ),
+    );
+    if (seconds == codeLifetimeSeconds) _codeExpired();
+  }
+
+  void _codeExpired() => _emitStatus(
     state.resendsLeft == 0 ? OtpStatus.lockedOut : OtpStatus.expired,
   );
 
@@ -66,14 +81,20 @@ class OtpCubit extends Cubit<OtpState> {
     };
   }
 
-  void _emitStatus(OtpStatus status) =>
-      emit(OtpState(status: status, resendsLeft: state.resendsLeft));
+  void _emitStatus(OtpStatus status) => emit(
+    OtpState(
+      status: status,
+      resendsLeft: state.resendsLeft,
+      secondsSinceSent: state.secondsSinceSent,
+    ),
+  );
 
   void _emitError(Failure failure) => emit(
     OtpState(
       status: OtpStatus.error,
       resendsLeft: state.resendsLeft,
       failure: failure,
+      secondsSinceSent: state.secondsSinceSent,
     ),
   );
 }

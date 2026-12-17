@@ -69,11 +69,16 @@ void main() {
       );
     });
 
-    testWidgets('counts down to expiry', (tester) async {
+    testWidgets('ticks the cubit every second', (tester) async {
       await pumpOtpView(tester);
-      expect(find.text('Code expires in 2:00'), findsOneWidget);
 
-      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 2));
+
+      verify(() => cubit.tick()).called(2);
+    });
+
+    testWidgets('shows the time left', (tester) async {
+      await pumpOtpView(tester, const OtpState(secondsSinceSent: 1));
 
       expect(find.text('Code expires in 1:59'), findsOneWidget);
     });
@@ -81,20 +86,10 @@ void main() {
     testWidgets('disables the code field when the countdown ends', (
       tester,
     ) async {
-      await pumpOtpView(tester);
-
-      await tester.pump(const Duration(seconds: 120));
+      await pumpOtpView(tester, const OtpState(secondsSinceSent: 120));
 
       expect(find.text('Code expired'), findsOneWidget);
       expect(codeField(tester).enabled, isFalse);
-    });
-
-    testWidgets('tells the cubit when the code expires', (tester) async {
-      await pumpOtpView(tester);
-
-      await tester.pump(const Duration(seconds: 120));
-
-      verify(() => cubit.codeExpired()).called(1);
     });
 
     testWidgets('clears the code after an error', (tester) async {
@@ -110,32 +105,31 @@ void main() {
       expect(find.text('12345'), findsNothing);
     });
 
-    testWidgets('disables resend for the first 60 seconds', (tester) async {
-      await pumpOtpView(tester);
+    testWidgets('keeps the typed code when a second passes', (tester) async {
+      final states = StreamController<OtpState>();
+      addTearDown(states.close);
+      whenListen(cubit, states.stream);
+      await pumpOtpView(tester, const OtpState(status: OtpStatus.error));
+      await tester.enterText(find.byType(TextField), '12345');
 
-      await tester.pump(const Duration(seconds: 59));
+      states.add(const OtpState(status: OtpStatus.error, secondsSinceSent: 1));
+      await tester.pump();
+
+      expect(find.text('12345'), findsOneWidget);
+    });
+
+    testWidgets('disables resend for the first 60 seconds', (tester) async {
+      await pumpOtpView(tester, const OtpState(secondsSinceSent: 59));
 
       expect(find.text('Resend code in 1s'), findsOneWidget);
       expect(resendButton(tester).onPressed, isNull);
     });
 
     testWidgets('enables resend after 60 seconds', (tester) async {
-      await pumpOtpView(tester);
-
-      await tester.pump(const Duration(seconds: 60));
+      await pumpOtpView(tester, const OtpState(secondsSinceSent: 60));
 
       expect(find.text('Resend code'), findsOneWidget);
       expect(resendButton(tester).onPressed, isNotNull);
-    });
-
-    testWidgets('keeps resend disabled when no resends are left', (
-      tester,
-    ) async {
-      await pumpOtpView(tester, const OtpState(resendsLeft: 0));
-
-      await tester.pump(const Duration(seconds: 60));
-
-      expect(resendButton(tester).onPressed, isNull);
     });
 
     testWidgets('shows the wrong code message', (tester) async {

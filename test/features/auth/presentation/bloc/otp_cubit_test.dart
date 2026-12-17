@@ -138,20 +138,106 @@ void main() {
       );
     });
 
-    group('codeExpired', () {
+    group('tick', () {
       blocTest<OtpCubit, OtpState>(
-        'emits expired when resends are left',
+        'counts one second',
         build: build,
-        act: (cubit) => cubit.codeExpired(),
-        expect: () => [_state(OtpStatus.expired)],
+        act: (cubit) => cubit.tick(),
+        expect: () => [
+          _state(OtpStatus.idle)
+              .having((s) => s.secondsSinceSent, 'secondsSinceSent', 1),
+        ],
       );
 
       blocTest<OtpCubit, OtpState>(
-        'emits lockedOut when the last code expires',
+        'emits expired when the code lifetime ends',
         build: build,
-        seed: () => const OtpState(resendsLeft: 0),
-        act: (cubit) => cubit.codeExpired(),
-        expect: () => [_state(OtpStatus.lockedOut, resendsLeft: 0)],
+        seed: () => const OtpState(secondsSinceSent: 119),
+        act: (cubit) => cubit.tick(),
+        expect: () => [_state(OtpStatus.idle), _state(OtpStatus.expired)],
+      );
+
+      blocTest<OtpCubit, OtpState>(
+        'emits lockedOut when the last code lifetime ends',
+        build: build,
+        seed: () => const OtpState(resendsLeft: 0, secondsSinceSent: 119),
+        act: (cubit) => cubit.tick(),
+        expect: () => [
+          _state(OtpStatus.idle, resendsLeft: 0),
+          _state(OtpStatus.lockedOut, resendsLeft: 0),
+        ],
+      );
+
+      blocTest<OtpCubit, OtpState>(
+        'keeps the error while counting',
+        build: build,
+        seed: () =>
+            const OtpState(status: OtpStatus.error, failure: NetworkFailure()),
+        act: (cubit) => cubit.tick(),
+        expect: () => [
+          _state(OtpStatus.error)
+              .having((s) => s.failure, 'failure', isA<NetworkFailure>()),
+        ],
+      );
+    });
+
+    group('countdown', () {
+      test('expiresIn counts down from the code lifetime', () {
+        expect(const OtpState(secondsSinceSent: 1).expiresIn, 119);
+      });
+
+      test('cannot resend before 60 seconds', () {
+        expect(const OtpState(secondsSinceSent: 59).canResend, isFalse);
+      });
+
+      test('can resend after 60 seconds', () {
+        expect(const OtpState(secondsSinceSent: 60).canResend, isTrue);
+      });
+
+      test('cannot resend when no resends are left', () {
+        expect(
+          const OtpState(resendsLeft: 0, secondsSinceSent: 60).canResend,
+          isFalse,
+        );
+      });
+
+      test('cannot resend while loading', () {
+        expect(
+          const OtpState(
+            status: OtpStatus.loading,
+            secondsSinceSent: 60,
+          ).canResend,
+          isFalse,
+        );
+      });
+
+      blocTest<OtpCubit, OtpState>(
+        'keeps counting after a wrong code',
+        setUp: () =>
+            verifyReturns(const ApiSuccess(VerifyCodeResult.wrongCode)),
+        build: build,
+        seed: () => const OtpState(secondsSinceSent: 30),
+        act: (cubit) => cubit.verify(phone: phone, code: code),
+        skip: 1,
+        expect: () => [
+          _state(OtpStatus.wrongCode)
+              .having((s) => s.secondsSinceSent, 'secondsSinceSent', 30),
+        ],
+      );
+
+      blocTest<OtpCubit, OtpState>(
+        'restarts after a resend',
+        setUp: () => sendReturns(const ApiSuccess(SendCodeResult.sent)),
+        build: build,
+        seed: () => const OtpState(secondsSinceSent: 70),
+        act: (cubit) => cubit.resend(phone),
+        skip: 1,
+        expect: () => [
+          _state(
+            OtpStatus.codeResent,
+            resendsLeft: 2,
+          ).having((s) => s.secondsSinceSent, 'secondsSinceSent', 0),
+        ],
       );
     });
 
