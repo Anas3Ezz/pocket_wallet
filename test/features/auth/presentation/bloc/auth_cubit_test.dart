@@ -90,5 +90,16 @@ void main() {
       expect: () => [AuthStatus.unauthenticated],
       verify: (_) => verify(() => logout()).called(1),
     );
+
+    blocTest<AuthCubit, AuthStatus>(
+      'stays authenticated when logout fails',
+      setUp: () =>
+          when(() => logout())
+              .thenAnswer((_) async => const ApiFailure(UnknownFailure())),
+      build: build,
+      seed: () => AuthStatus.authenticated,
+      act: (cubit) async => expect(await cubit.logout(), isFalse),
+      expect: () => <AuthStatus>[],
+    );
   });
 }

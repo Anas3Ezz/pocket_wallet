@@ -22,8 +22,15 @@ class const HomeView({super.key}) extends StatelessWidget {
             icon: const Icon(Icons.logout_rounded),
             tooltip: context.l10n.homeLogoutTooltip,
             onPressed: () async {
-              await getIt<AuthCubit>().logout();
-              if (context.mounted) context.go(AppRoutes.login);
+              final loggedOut = await getIt<AuthCubit>().logout();
+              if (!context.mounted) return;
+              if (loggedOut) {
+                context.go(AppRoutes.login);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(context.l10n.homeLogoutError)),
+                );
+              }
             },
           ),
         ],

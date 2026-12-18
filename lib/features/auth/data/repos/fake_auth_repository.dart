@@ -106,6 +106,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<ApiResult<void>> logout() async {
+    _verifiedPhone = null;
     try {
       await _local.clearSession();
       return const ApiSuccess(null);
@@ -115,6 +116,7 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   Future<ApiResult<VerifyCodeResult>> _codeAccepted(String phone) async {
+    _verifiedPhone = null;
     try {
       if (await _local.hasPin(phone)) {
         await _local.saveSession(phone);

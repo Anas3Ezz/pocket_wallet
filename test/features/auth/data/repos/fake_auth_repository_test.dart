@@ -233,6 +233,34 @@ void main() {
       );
     });
 
+    test('rejects a PIN after logout', () async {
+      await verifyCorrectCode();
+      await repository.logout();
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<ServerFailure>(),
+      );
+    });
+
+    test('rejects a PIN for a phone that was not the last verified', () async {
+      const otherPhone = '01099999999';
+      await verifyCorrectCode();
+      await repository.sendCode(otherPhone);
+      await const AuthLocalDataSource(FlutterSecureStorage())
+          .savePinFlag('+201099999999');
+
+      await repository.verifyCode(
+        phone: otherPhone,
+        code: FakeAuthRepository.correctCode,
+      );
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<ServerFailure>(),
+      );
+    });
+
     test('rejects a PIN without a verified code', () async {
       expect(
         _failureOf(await repository.savePin('482915')),
@@ -301,6 +329,22 @@ void main() {
       when(local.clearSession).thenThrow(PlatformException(code: 'error'));
 
       expect(_failureOf(await repository.logout()), isA<UnknownFailure>());
+    });
+
+    test('returns an unknown failure when saving the PIN fails', () async {
+      when(() => local.hasPin(any())).thenAnswer((_) async => false);
+      when(() => local.savePinFlag(any()))
+          .thenThrow(PlatformException(code: 'error'));
+      await repository.sendCode(phone);
+      await repository.verifyCode(
+        phone: phone,
+        code: FakeAuthRepository.correctCode,
+      );
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<UnknownFailure>(),
+      );
     });
 
     test('returns an unknown failure when the PIN check fails', () async {

@@ -30,7 +30,11 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   Bloc.observer = const AppBlocObserver();
 
   configureDependencies();
-  await getIt<AuthCubit>().checkSession();
+  try {
+    await getIt<AuthCubit>().checkSession();
+  } on Object catch (error, stackTrace) {
+    log('checkSession failed: $error', stackTrace: stackTrace);
+  }
 
   runApp(await builder());
 }

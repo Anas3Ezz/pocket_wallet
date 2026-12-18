@@ -21,8 +21,10 @@ class AuthCubit extends Cubit<AuthStatus> {
 
   void pinSaved() => emit(AuthStatus.authenticated);
 
-  Future<void> logout() async {
-    await _logout();
+  Future<bool> logout() async {
+    final result = await _logout();
+    if (result is ApiFailure) return false;
     emit(AuthStatus.unauthenticated);
+    return true;
   }
 }
