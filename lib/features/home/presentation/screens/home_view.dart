@@ -21,9 +21,9 @@ class const HomeView({super.key}) extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout_rounded),
             tooltip: context.l10n.homeLogoutTooltip,
-            onPressed: () {
-              getIt<AuthCubit>().logout();
-              context.go(AppRoutes.login);
+            onPressed: () async {
+              await getIt<AuthCubit>().logout();
+              if (context.mounted) context.go(AppRoutes.login);
             },
           ),
         ],

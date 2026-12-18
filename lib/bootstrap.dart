@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
+import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 
 class const AppBlocObserver() extends BlocObserver {
   @override
@@ -20,6 +21,8 @@ class const AppBlocObserver() extends BlocObserver {
 }
 
 Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   FlutterError.onError = (details) {
     log(details.exceptionAsString(), stackTrace: details.stack);
   };
@@ -27,6 +30,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   Bloc.observer = const AppBlocObserver();
 
   configureDependencies();
+  await getIt<AuthCubit>().checkSession();
 
   runApp(await builder());
 }

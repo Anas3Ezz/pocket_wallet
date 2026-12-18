@@ -1,8 +1,12 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pocket_wallet/app/router/app_router.dart';
+import 'package:pocket_wallet/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:pocket_wallet/features/auth/data/repos/fake_auth_repository.dart';
 import 'package:pocket_wallet/features/auth/domain/repos/auth_repository.dart';
+import 'package:pocket_wallet/features/auth/domain/usecases/check_session_usecase.dart';
+import 'package:pocket_wallet/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:pocket_wallet/features/auth/domain/usecases/save_pin_usecase.dart';
 import 'package:pocket_wallet/features/auth/domain/usecases/send_code_usecase.dart';
 import 'package:pocket_wallet/features/auth/domain/usecases/verify_code_usecase.dart';
@@ -23,11 +27,15 @@ void configureDependencies() {
     ..registerLazySingleton<HomeRepository>(FakeHomeRepository.new)
     ..registerLazySingleton(() => GetHomeDataUseCase(getIt()))
     ..registerFactory(() => HomeCubit(getIt()))
-    ..registerLazySingleton<AuthRepository>(FakeAuthRepository.new)
+    ..registerLazySingleton(() => const FlutterSecureStorage())
+    ..registerLazySingleton(() => AuthLocalDataSource(getIt()))
+    ..registerLazySingleton<AuthRepository>(() => FakeAuthRepository(getIt()))
     ..registerLazySingleton(() => SendCodeUseCase(getIt()))
     ..registerLazySingleton(() => VerifyCodeUseCase(getIt()))
     ..registerLazySingleton(() => SavePinUseCase(getIt()))
-    ..registerLazySingleton(AuthCubit.new)
+    ..registerLazySingleton(() => CheckSessionUseCase(getIt()))
+    ..registerLazySingleton(() => LogoutUseCase(getIt()))
+    ..registerLazySingleton(() => AuthCubit(getIt(), getIt()))
     ..registerFactory(() => LoginCubit(getIt()))
     ..registerFactory(() => OtpCubit(getIt(), getIt()))
     ..registerFactory(() => CreatePinCubit(getIt()))
