@@ -2,6 +2,7 @@
     "@@locale": "es",
     "homeAppBarTitle": "Inicio",
     "homeLogoutTooltip": "Cerrar sesión",
+    "homeLogoutError": "No se pudo cerrar sesión. Inténtalo de nuevo",
     "homeBalanceLabel": "Saldo",
     "homeSendMoneyButton": "Enviar dinero",
     "homeRecentTransactionsTitle": "Transacciones recientes",

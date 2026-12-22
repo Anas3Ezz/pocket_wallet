@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,25 @@ GoRouter get _router => getIt<GoRouter>();
 String _currentPath() => _router.routeInformationProvider.value.uri.path;
 
 void main() {
-  setUp(configureDependencies);
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    configureDependencies();
+  });
+
+  Future<void> logIn(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextField), '01012345678');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> createPin(WidgetTester tester) async {
+    await tester.tapPin('482915');
+    await tester.pumpAndSettle();
+    await tester.tapPin('482915');
+    await tester.pumpAndSettle();
+  }
 
   tearDown(getIt.reset);
 
@@ -53,13 +72,36 @@ void main() {
 
     testWidgets('opens home after the PIN is created', (tester) async {
       tester.useSmallPhoneScreen();
-      getIt<AuthCubit>().codeVerified(hasPin: false);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
+      await logIn(tester);
 
-      await tester.tapPin('482915');
+      await createPin(tester);
+
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('skips create pin when logging in again', (tester) async {
+      tester.useSmallPhoneScreen();
+      await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
-      await tester.tapPin('482915');
+      await logIn(tester);
+      await createPin(tester);
+      await tester.tap(find.byTooltip('Log out'));
+      await tester.pumpAndSettle();
+
+      await logIn(tester);
+
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('opens home on start when a session is saved', (tester) async {
+      FlutterSecureStorage.setMockInitialValues({
+        'session_phone': '+201012345678',
+      });
+      await getIt<AuthCubit>().checkSession();
+
+      await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
 
       expect(find.byType(HomePage), findsOneWidget);

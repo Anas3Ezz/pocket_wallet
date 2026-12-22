@@ -1,5 +1,6 @@
 import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
+import 'package:pocket_wallet/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/send_code_result.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/verify_code_result.dart';
 import 'package:pocket_wallet/features/auth/domain/repos/auth_repository.dart';
@@ -7,7 +8,7 @@ import 'package:pocket_wallet/features/auth/domain/validators/phone_validator.da
 import 'package:pocket_wallet/features/auth/domain/validators/pin_validator.dart';
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({DateTime Function()? clock})
+  FakeAuthRepository(this._local, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   static const correctCode = '123456';
@@ -17,8 +18,10 @@ class FakeAuthRepository implements AuthRepository {
   static const maxCodes = 4;
   static const lockDuration = Duration(hours: 2);
 
+  final AuthLocalDataSource _local;
   final DateTime Function() _clock;
   final _sessions = <String, _Session>{};
+  String? _verifiedPhone;
 
   @override
   Future<ApiResult<SendCodeResult>> sendCode(String phone) async {
@@ -52,7 +55,7 @@ class FakeAuthRepository implements AuthRepository {
     final normalized = normalizePhone(phone);
     final session = _sessions[normalized];
     final issuedAt = session?.issuedAt;
-    if (session == null || issuedAt == null) {
+    if (normalized == null || session == null || issuedAt == null) {
       return const ApiFailure(ServerFailure());
     }
 
@@ -65,7 +68,7 @@ class FakeAuthRepository implements AuthRepository {
     }
     if (code == correctCode) {
       _sessions.remove(normalized);
-      return const ApiSuccess(VerifyCodeResult.pinRequired);
+      return await _codeAccepted(normalized);
     }
 
     session.wrongTries += 1;
@@ -77,9 +80,54 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<ApiResult<void>> savePin(String pin) async => isStrongPin(pin)
-      ? const ApiSuccess(null)
-      : const ApiFailure(ServerFailure());
+  Future<ApiResult<void>> savePin(String pin) async {
+    final phone = _verifiedPhone;
+    if (phone == null || !isStrongPin(pin)) {
+      return const ApiFailure(ServerFailure());
+    }
+    try {
+      await _local.savePinFlag(phone);
+      await _local.saveSession(phone);
+      _verifiedPhone = null;
+      return const ApiSuccess(null);
+    } on Exception {
+      return const ApiFailure(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<ApiResult<bool>> hasSession() async {
+    try {
+      return ApiSuccess(await _local.hasSession());
+    } on Exception {
+      return const ApiFailure(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<ApiResult<void>> logout() async {
+    _verifiedPhone = null;
+    try {
+      await _local.clearSession();
+      return const ApiSuccess(null);
+    } on Exception {
+      return const ApiFailure(UnknownFailure());
+    }
+  }
+
+  Future<ApiResult<VerifyCodeResult>> _codeAccepted(String phone) async {
+    _verifiedPhone = null;
+    try {
+      if (await _local.hasPin(phone)) {
+        await _local.saveSession(phone);
+        return const ApiSuccess(VerifyCodeResult.authenticated);
+      }
+      _verifiedPhone = phone;
+      return const ApiSuccess(VerifyCodeResult.pinRequired);
+    } on Exception {
+      return const ApiFailure(UnknownFailure());
+    }
+  }
 
   _Session _sessionFor(String phone) {
     final session = _sessions[phone];

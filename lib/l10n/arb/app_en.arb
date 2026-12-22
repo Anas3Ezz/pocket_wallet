@@ -8,6 +8,10 @@
     "@homeLogoutTooltip": {
         "description": "Tooltip of the log out button on the Home page"
     },
+    "homeLogoutError": "Couldn't log out. Try again",
+    "@homeLogoutError": {
+        "description": "Shown when logging out fails"
+    },
     "homeBalanceLabel": "Balance",
     "@homeBalanceLabel": {
         "description": "Label above the balance amount"

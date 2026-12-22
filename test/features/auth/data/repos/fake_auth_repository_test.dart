@@ -1,9 +1,15 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/network/api_result.dart';
+import 'package:pocket_wallet/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:pocket_wallet/features/auth/data/repos/fake_auth_repository.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/send_code_result.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/verify_code_result.dart';
+
+class _MockAuthLocalDataSource extends Mock implements AuthLocalDataSource;
 
 T _dataOf<T>(ApiResult<T> result) => (result as ApiSuccess<T>).data;
 
@@ -17,8 +23,12 @@ void main() {
   late FakeAuthRepository repository;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
     now = DateTime(2026, 12, 16, 10);
-    repository = FakeAuthRepository(clock: () => now);
+    repository = FakeAuthRepository(
+      const AuthLocalDataSource(FlutterSecureStorage()),
+      clock: () => now,
+    );
   });
 
   Future<VerifyCodeResult> verify(String code) async =>
@@ -202,16 +212,152 @@ void main() {
     });
   });
 
+  Future<void> verifyCorrectCode() async {
+    await repository.sendCode(phone);
+    await verify(FakeAuthRepository.correctCode);
+  }
+
   group('savePin', () {
-    test('saves a strong PIN', () async {
+    test('saves a strong PIN after a verified code', () async {
+      await verifyCorrectCode();
+
       expect(await repository.savePin('482915'), isA<ApiSuccess<void>>());
     });
 
     test('rejects a weak PIN', () async {
+      await verifyCorrectCode();
+
       expect(
         _failureOf(await repository.savePin('123456')),
         isA<ServerFailure>(),
       );
+    });
+
+    test('rejects a PIN after logout', () async {
+      await verifyCorrectCode();
+      await repository.logout();
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<ServerFailure>(),
+      );
+    });
+
+    test('rejects a PIN for a phone that was not the last verified', () async {
+      const otherPhone = '01099999999';
+      await verifyCorrectCode();
+      await repository.sendCode(otherPhone);
+      await const AuthLocalDataSource(FlutterSecureStorage())
+          .savePinFlag('+201099999999');
+
+      await repository.verifyCode(
+        phone: otherPhone,
+        code: FakeAuthRepository.correctCode,
+      );
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<ServerFailure>(),
+      );
+    });
+
+    test('rejects a PIN without a verified code', () async {
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<ServerFailure>(),
+      );
+    });
+  });
+
+  group('session', () {
+    test('has no session at first', () async {
+      expect(_dataOf(await repository.hasSession()), isFalse);
+    });
+
+    test('starts a session when the PIN is saved', () async {
+      await verifyCorrectCode();
+      await repository.savePin('482915');
+
+      expect(_dataOf(await repository.hasSession()), isTrue);
+    });
+
+    test('does not start a session before the PIN is saved', () async {
+      await verifyCorrectCode();
+
+      expect(_dataOf(await repository.hasSession()), isFalse);
+    });
+
+    test('ends the session on logout', () async {
+      await verifyCorrectCode();
+      await repository.savePin('482915');
+
+      await repository.logout();
+
+      expect(_dataOf(await repository.hasSession()), isFalse);
+    });
+
+    test('authenticates a phone that already has a PIN', () async {
+      await verifyCorrectCode();
+      await repository.savePin('482915');
+      await repository.logout();
+
+      await repository.sendCode(phone);
+
+      expect(
+        await verify(FakeAuthRepository.correctCode),
+        VerifyCodeResult.authenticated,
+      );
+      expect(_dataOf(await repository.hasSession()), isTrue);
+    });
+  });
+
+  group('storage errors', () {
+    late _MockAuthLocalDataSource local;
+
+    setUp(() {
+      local = _MockAuthLocalDataSource();
+      repository = FakeAuthRepository(local, clock: () => now);
+    });
+
+    test('returns an unknown failure when reading the session fails', () async {
+      when(local.hasSession).thenThrow(PlatformException(code: 'error'));
+
+      expect(_failureOf(await repository.hasSession()), isA<UnknownFailure>());
+    });
+
+    test('returns an unknown failure when logout fails', () async {
+      when(local.clearSession).thenThrow(PlatformException(code: 'error'));
+
+      expect(_failureOf(await repository.logout()), isA<UnknownFailure>());
+    });
+
+    test('returns an unknown failure when saving the PIN fails', () async {
+      when(() => local.hasPin(any())).thenAnswer((_) async => false);
+      when(() => local.savePinFlag(any()))
+          .thenThrow(PlatformException(code: 'error'));
+      await repository.sendCode(phone);
+      await repository.verifyCode(
+        phone: phone,
+        code: FakeAuthRepository.correctCode,
+      );
+
+      expect(
+        _failureOf(await repository.savePin('482915')),
+        isA<UnknownFailure>(),
+      );
+    });
+
+    test('returns an unknown failure when the PIN check fails', () async {
+      when(() => local.hasPin(any()))
+          .thenThrow(PlatformException(code: 'error'));
+      await repository.sendCode(phone);
+
+      final result = await repository.verifyCode(
+        phone: phone,
+        code: FakeAuthRepository.correctCode,
+      );
+
+      expect(_failureOf(result), isA<UnknownFailure>());
     });
   });
 }

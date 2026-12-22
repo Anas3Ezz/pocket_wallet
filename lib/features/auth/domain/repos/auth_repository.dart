@@ -11,4 +11,8 @@ abstract interface class AuthRepository {
   });
 
   Future<ApiResult<void>> savePin(String pin);
+
+  Future<ApiResult<bool>> hasSession();
+
+  Future<ApiResult<void>> logout();
 }
