@@ -27,7 +27,13 @@ void configureDependencies() {
     ..registerLazySingleton<HomeRepository>(FakeHomeRepository.new)
     ..registerLazySingleton(() => GetHomeDataUseCase(getIt()))
     ..registerFactory(() => HomeCubit(getIt()))
-    ..registerLazySingleton(() => const FlutterSecureStorage())
+    ..registerLazySingleton(
+      () => const FlutterSecureStorage(
+        iOptions: IOSOptions(
+          accessibility: KeychainAccessibility.first_unlock_this_device,
+        ),
+      ),
+    )
     ..registerLazySingleton(() => AuthLocalDataSource(getIt()))
     ..registerLazySingleton<AuthRepository>(() => FakeAuthRepository(getIt()))
     ..registerLazySingleton(() => SendCodeUseCase(getIt()))
