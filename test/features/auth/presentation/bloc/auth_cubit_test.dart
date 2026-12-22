@@ -90,7 +90,10 @@ void main() {
       build: build,
       seed: () => const AuthState(status: AuthStatus.authenticated),
       act: (cubit) => cubit.logout(),
-      expect: () => [_state(AuthStatus.unauthenticated)],
+      expect: () => [
+        _state(AuthStatus.unauthenticated)
+            .having((s) => s.failure, 'failure', isNull),
+      ],
       verify: (_) => verify(() => logout()).called(1),
     );
 

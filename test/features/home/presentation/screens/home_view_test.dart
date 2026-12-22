@@ -216,6 +216,19 @@ void main() {
       verify(() => authCubit.logout()).called(1);
     });
 
+    testWidgets('shows no error for a plain logged-in update', (tester) async {
+      final states = StreamController<AuthState>();
+      addTearDown(states.close);
+      whenListen(authCubit, states.stream, initialState: loggedIn);
+      await pumpHomeView(tester, const HomeLoading());
+
+      states.add(const AuthState(status: AuthStatus.authenticated));
+      await tester.pump();
+
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.byType(HomeView), findsOneWidget);
+    });
+
     testWidgets('shows an error when logout fails', (tester) async {
       final states = StreamController<AuthState>();
       addTearDown(states.close);
