@@ -15,7 +15,7 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       final onLogin = location.startsWith(AppRoutes.login);
       final onCreatePin = location == AppRoutes.createPin;
 
-      return switch (authCubit.state) {
+      return switch (authCubit.state.status) {
         AuthStatus.unauthenticated => onLogin ? null : AppRoutes.login,
         AuthStatus.pinRequired => onCreatePin ? null : AppRoutes.createPin,
         AuthStatus.authenticated =>

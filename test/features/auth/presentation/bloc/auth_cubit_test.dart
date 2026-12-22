@@ -12,6 +12,9 @@ class _MockCheckSessionUseCase extends Mock implements CheckSessionUseCase;
 
 class _MockLogoutUseCase extends Mock implements LogoutUseCase;
 
+TypeMatcher<AuthState> _state(AuthStatus status) =>
+    isA<AuthState>().having((s) => s.status, 'status', status);
+
 void main() {
   late _MockCheckSessionUseCase checkSession;
   late _MockLogoutUseCase logout;
@@ -25,81 +28,84 @@ void main() {
 
   group('AuthCubit', () {
     test('initial state is unauthenticated', () {
-      expect(build().state, AuthStatus.unauthenticated);
+      expect(build().state, _state(AuthStatus.unauthenticated));
     });
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'emits authenticated when a session is saved',
       setUp: () =>
           when(() => checkSession())
               .thenAnswer((_) async => const ApiSuccess(true)),
       build: build,
       act: (cubit) => cubit.checkSession(),
-      expect: () => [AuthStatus.authenticated],
+      expect: () => [_state(AuthStatus.authenticated)],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'stays unauthenticated without a saved session',
       setUp: () =>
           when(() => checkSession())
               .thenAnswer((_) async => const ApiSuccess(false)),
       build: build,
       act: (cubit) => cubit.checkSession(),
-      expect: () => <AuthStatus>[],
+      expect: () => <AuthState>[],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'stays unauthenticated when the session cannot be read',
       setUp: () =>
           when(() => checkSession())
               .thenAnswer((_) async => const ApiFailure(UnknownFailure())),
       build: build,
       act: (cubit) => cubit.checkSession(),
-      expect: () => <AuthStatus>[],
+      expect: () => <AuthState>[],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'emits pinRequired when the code is verified and there is no PIN',
       build: build,
       act: (cubit) => cubit.codeVerified(hasPin: false),
-      expect: () => [AuthStatus.pinRequired],
+      expect: () => [_state(AuthStatus.pinRequired)],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'emits authenticated when the code is verified and a PIN exists',
       build: build,
       act: (cubit) => cubit.codeVerified(hasPin: true),
-      expect: () => [AuthStatus.authenticated],
+      expect: () => [_state(AuthStatus.authenticated)],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'emits authenticated when the PIN is saved',
       build: build,
-      seed: () => AuthStatus.pinRequired,
+      seed: () => const AuthState(status: AuthStatus.pinRequired),
       act: (cubit) => cubit.pinSaved(),
-      expect: () => [AuthStatus.authenticated],
+      expect: () => [_state(AuthStatus.authenticated)],
     );
 
-    blocTest<AuthCubit, AuthStatus>(
+    blocTest<AuthCubit, AuthState>(
       'ends the session and emits unauthenticated on logout',
       setUp: () =>
           when(() => logout()).thenAnswer((_) async => const ApiSuccess(null)),
       build: build,
-      seed: () => AuthStatus.authenticated,
+      seed: () => const AuthState(status: AuthStatus.authenticated),
       act: (cubit) => cubit.logout(),
-      expect: () => [AuthStatus.unauthenticated],
+      expect: () => [_state(AuthStatus.unauthenticated)],
       verify: (_) => verify(() => logout()).called(1),
     );
 
-    blocTest<AuthCubit, AuthStatus>(
-      'stays authenticated when logout fails',
+    blocTest<AuthCubit, AuthState>(
+      'stays authenticated with the failure when logout fails',
       setUp: () =>
           when(() => logout())
               .thenAnswer((_) async => const ApiFailure(UnknownFailure())),
       build: build,
-      seed: () => AuthStatus.authenticated,
-      act: (cubit) async => expect(await cubit.logout(), isFalse),
-      expect: () => <AuthStatus>[],
+      seed: () => const AuthState(status: AuthStatus.authenticated),
+      act: (cubit) => cubit.logout(),
+      expect: () => [
+        _state(AuthStatus.authenticated)
+            .having((s) => s.failure, 'failure', isA<UnknownFailure>()),
+      ],
     );
   });
 }

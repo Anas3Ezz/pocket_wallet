@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/core/money/money.dart';
+import 'package:pocket_wallet/features/auth/domain/entities/auth_status.dart';
+import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/domain/entities/account.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_amount.dart';
@@ -16,8 +21,13 @@ import '../../../../helpers/helpers.dart';
 
 class _MockHomeCubit extends MockCubit<HomeState> implements HomeCubit;
 
+class _MockAuthCubit extends MockCubit<AuthState> implements AuthCubit;
+
 void main() {
   late _MockHomeCubit cubit;
+  late _MockAuthCubit authCubit;
+
+  const loggedIn = AuthState(status: AuthStatus.authenticated);
 
   final account = Account(
     id: 'acc-1',
@@ -44,7 +54,13 @@ void main() {
 
   setUp(() {
     cubit = _MockHomeCubit();
+    authCubit = _MockAuthCubit();
+    when(() => authCubit.state).thenReturn(loggedIn);
+    when(() => authCubit.logout()).thenAnswer((_) async {});
+    getIt.registerSingleton<AuthCubit>(authCubit);
   });
+
+  tearDown(getIt.reset);
 
   Future<void> pumpHomeView(WidgetTester tester, HomeState state) {
     when(() => cubit.state).thenReturn(state);
@@ -190,6 +206,31 @@ void main() {
       await tester.tap(find.text('Try again'));
 
       verify(() => cubit.load()).called(1);
+    });
+
+    testWidgets('logs out when log out is tapped', (tester) async {
+      await pumpHomeView(tester, const HomeLoading());
+
+      await tester.tap(find.byTooltip('Log out'));
+
+      verify(() => authCubit.logout()).called(1);
+    });
+
+    testWidgets('shows an error when logout fails', (tester) async {
+      final states = StreamController<AuthState>();
+      addTearDown(states.close);
+      whenListen(authCubit, states.stream, initialState: loggedIn);
+      await pumpHomeView(tester, const HomeLoading());
+
+      states.add(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          failure: UnknownFailure(),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text("Couldn't log out. Try again"), findsOneWidget);
     });
   });
 }
