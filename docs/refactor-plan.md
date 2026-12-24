@@ -10,11 +10,8 @@ Goal: find where each SOLID principle already holds and where it bends, then ref
 | Picking the language | In-app switch now, saved after restart | Users can choose a language that differs from the phone's. |
 | Spanish (`app_es.arb`) | Remove | Template leftover. The app targets Egypt: English and Arabic only. |
 | Arabic font | IBM Plex Sans Arabic via `google_fonts` | Pairs with Inter. No new dependency. |
-
-Open decisions:
-
-- Where the saved language is stored. Option A: `shared_preferences` (new dependency, the right tool for a non-secret setting; it can also hold the "first run" flag that fixes the iOS reinstall issue). Option B: `flutter_secure_storage` (already installed, but meant for secrets).
-- Where the switch lives until Profile (Story 6) exists. Suggestion: a language button in the Login and Home app bars.
+| Saving the language | `shared_preferences` (new dependency, added in step 7) | The right tool for a setting that is not secret. It can also hold the "first run" flag that fixes the iOS reinstall issue. |
+| Where the switch lives | A language button in the Login and Home app bars | Profile (Story 6) does not exist yet. The switch moves there later. |
 
 ---
 
@@ -96,8 +93,9 @@ Each step is one small PR, in this order.
 ### 7. Language switch
 
 - Domain: `AppLanguage { en, ar }` (no Flutter `Locale` in domain), a `SettingsRepository` interface, `GetLanguageUseCase` and `SaveLanguageUseCase`.
-- Data: the repository implementation on the chosen storage.
+- Data: the repository implementation on `shared_preferences`.
 - Presentation: `LocaleCubit`. `App` reads it and sets `MaterialApp.router(locale: ...)`.
+- UI: a language button in the Login and Home app bars.
 
 ### 8. Build Arabic
 
