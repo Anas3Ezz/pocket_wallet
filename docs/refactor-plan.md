@@ -1,0 +1,113 @@
+# Pocket Wallet: SOLID Review and Refactor Plan (Sprint 2, week 4)
+
+Goal: find where each SOLID principle already holds and where it bends, then refactor in the order that makes the English + Arabic (RTL) build easiest.
+
+## Decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Digits in Arabic | Western `0-9` (`1,250.50 ج.م.`) | Common in Egyptian banking apps. No digit mapping, and tests use the same numbers in both languages. |
+| Picking the language | In-app switch now, saved after restart | Users can choose a language that differs from the phone's. |
+| Spanish (`app_es.arb`) | Remove | Template leftover. The app targets Egypt: English and Arabic only. |
+| Arabic font | IBM Plex Sans Arabic via `google_fonts` | Pairs with Inter. No new dependency. |
+
+Open decisions:
+
+- Where the saved language is stored. Option A: `shared_preferences` (new dependency, the right tool for a non-secret setting; it can also hold the "first run" flag that fixes the iOS reinstall issue). Option B: `flutter_secure_storage` (already installed, but meant for secrets).
+- Where the switch lives until Profile (Story 6) exists. Suggestion: a language button in the Login and Home app bars.
+
+---
+
+## Where each principle applies
+
+### S: Single Responsibility
+
+One class, one reason to change.
+
+- Holds: each use case does one thing (`SendCodeUseCase`, `LogoutUseCase`, ...). Each cubit owns one screen's state.
+- Bends: `otp_view.dart` (220 lines) does layout, the countdown timer, failure-to-message mapping, navigation and phone formatting (`_formatPhone`).
+- Bends: all 4 screens map `Failure` to a message themselves.
+
+### O: Open/Closed
+
+Adding something new should not mean editing many old places.
+
+- Holds: `Failure` is `sealed`, so every `switch` must handle every case.
+- Bends: a new failure type means editing 4 switches and adding 4 strings. The same network message exists 4 times (`homeErrorNetwork`, `loginErrorNetwork`, `otpErrorNetwork`, `createPinErrorNetwork`). In Arabic it would be translated 4 times.
+- Bends: `MoneyFormatter` hardcodes `,`, `.` and `EGP`. Supporting Arabic means rewriting it instead of passing a locale.
+
+### L: Liskov Substitution
+
+Any implementation can replace its interface.
+
+- Holds: `FakeAuthRepository` and `FakeHomeRepository` replace `AuthRepository` and `HomeRepository`, and so do the test mocks. This is what lets the Dart Frog API replace the fakes later without touching cubits. Keep it this way.
+
+### I: Interface Segregation
+
+No one depends on methods they do not use.
+
+- Holds: `AuthRepository` has 5 methods, but cubits never see it. Each cubit depends only on the use cases it needs.
+
+### D: Dependency Inversion
+
+Depend on abstractions, wired in one place.
+
+- Holds: cubit → use case → `abstract interface` repository, all wired in `core/di/injection.dart`.
+- Bends: widgets call `getIt<AuthCubit>()` directly (`home_view.dart`, `otp_view.dart`, `create_pin_view.dart`). This hides a dependency inside the UI and ties widget tests to the global locator.
+
+---
+
+## Refactor plan
+
+Each step is one small PR, in this order.
+
+### 1. One failure message in `core/` (S, O)
+
+- Add a `Failure` → message extension in `core/`.
+- Replace the 12 screen-specific error keys with `errorNetwork`, `errorServer`, `errorUnknown`.
+- Screens keep only their own messages (wrong code, weak PIN, ...).
+
+### 2. Locale-aware `MoneyFormatter` (O)
+
+- Take the locale and return the right currency label (`EGP` / `ج.م.`) and sign position.
+- Keep `Decimal`. Do not use `intl`'s `NumberFormat`: it takes a `double`.
+
+### 3. RTL-safe layout
+
+- `EdgeInsets.fromLTRB` → `EdgeInsetsDirectional.fromSTEB` (home, login, OTP, create PIN).
+- `Alignment.centerLeft` → `AlignmentDirectional.centerStart` (`balance_card.dart`).
+- Keep phone numbers and amounts left-to-right inside Arabic text, so `+20 10 1234 5678` is not reordered.
+
+### 4. Split `OtpView` (S)
+
+- Move `_formatPhone` to `core/`. Login's `+20` prefix uses the same rule.
+- Move the countdown into its own widget.
+
+### 5. Reusable components (S)
+
+- `LoadingButton`: login and create PIN both build a `FilledButton` with the same 2.5-width spinner.
+- `ErrorView` with retry, taken from Home.
+
+### 6. `AuthCubit` through `BlocProvider` (D)
+
+- Provide it once above `MaterialApp.router` with `BlocProvider.value`.
+- Widgets use `context.read<AuthCubit>()` instead of `getIt`.
+
+### 7. Language switch
+
+- Domain: `AppLanguage { en, ar }` (no Flutter `Locale` in domain), a `SettingsRepository` interface, `GetLanguageUseCase` and `SaveLanguageUseCase`.
+- Data: the repository implementation on the chosen storage.
+- Presentation: `LocaleCubit`. `App` reads it and sets `MaterialApp.router(locale: ...)`.
+
+### 8. Build Arabic
+
+- Add `app_ar.arb` and remove `app_es.arb`.
+- Use IBM Plex Sans Arabic when the locale is Arabic.
+- Widget tests pumped with `Locale('ar')`: text is Arabic and the direction is RTL.
+- Replace the "shows the transaction in Spanish" test with an Arabic one.
+
+## Out of scope
+
+- Arabic-Indic digits.
+- Real backend (Dart Frog).
+- Profile screen (Story 6). It will host the language switch later.
