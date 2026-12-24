@@ -4,6 +4,14 @@
     "@homeAppBarTitle": {
         "description": "Title of the Home page"
     },
+    "homeLogoutTooltip": "Log out",
+    "@homeLogoutTooltip": {
+        "description": "Tooltip of the log out button on the Home page"
+    },
+    "homeLogoutError": "Couldn't log out. Try again",
+    "@homeLogoutError": {
+        "description": "Shown when logging out fails"
+    },
     "homeBalanceLabel": "Balance",
     "@homeBalanceLabel": {
         "description": "Label above the balance amount"
@@ -61,5 +69,136 @@
     "homeErrorServer": "Our servers are having trouble, try again later",
     "@homeErrorServer": {
         "description": "Shown when Home fails to load because of a server problem"
+    },
+    "loginPhoneLabel": "10 1234 5678",
+    "@loginPhoneLabel": {
+        "description": "Example number shown in the empty phone field"
+    },
+    "loginSendCodeButton": "Send code",
+    "@loginSendCodeButton": {
+        "description": "Button that sends the login code by SMS"
+    },
+    "loginErrorInvalidPhone": "Enter a valid Egyptian mobile number",
+    "@loginErrorInvalidPhone": {
+        "description": "Shown when the phone number is not a valid Egyptian mobile number"
+    },
+    "loginErrorLockedOut": "Too many tries. Try again in 2 hours",
+    "@loginErrorLockedOut": {
+        "description": "Shown when the phone number is locked after too many codes"
+    },
+    "loginErrorNetwork": "Check your internet connection and try again",
+    "@loginErrorNetwork": {
+        "description": "Shown when the code can't be sent because of a network problem"
+    },
+    "loginErrorServer": "Our servers are having trouble, try again later",
+    "@loginErrorServer": {
+        "description": "Shown when the code can't be sent because of a server problem"
+    },
+    "loginErrorUnknown": "Something went wrong",
+    "@loginErrorUnknown": {
+        "description": "Shown when the code can't be sent for an unknown reason"
+    },
+    "otpSentTo": "We sent a 6-digit code to {phone}",
+    "@otpSentTo": {
+        "description": "Tells the user where the code was sent",
+        "placeholders": {
+            "phone": {
+                "type": "String"
+            }
+        }
+    },
+    "otpExpiresIn": "Code expires in {time}",
+    "@otpExpiresIn": {
+        "description": "Countdown until the code expires, like 1:59",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "otpExpired": "Code expired",
+    "@otpExpired": {
+        "description": "Shown when the countdown reaches zero"
+    },
+    "otpResendButton": "Resend code",
+    "@otpResendButton": {
+        "description": "Button that sends a new code"
+    },
+    "otpResendIn": "Resend code in {seconds}s",
+    "@otpResendIn": {
+        "description": "Shown until the code can be resent",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "otpErrorWrongCode": "Incorrect code. Try again",
+    "@otpErrorWrongCode": {
+        "description": "Shown when the code is wrong"
+    },
+    "otpErrorExpired": "Code expired. Request a new code",
+    "@otpErrorExpired": {
+        "description": "Shown when the code is older than 2 minutes"
+    },
+    "otpErrorTooManyTries": "Too many tries. Request a new code",
+    "@otpErrorTooManyTries": {
+        "description": "Shown after 5 wrong codes"
+    },
+    "otpErrorNetwork": "Check your internet connection and try again",
+    "@otpErrorNetwork": {
+        "description": "Shown when the code can't be checked because of a network problem"
+    },
+    "otpErrorServer": "Our servers are having trouble, try again later",
+    "@otpErrorServer": {
+        "description": "Shown when the code can't be checked because of a server problem"
+    },
+    "otpErrorUnknown": "Something went wrong",
+    "@otpErrorUnknown": {
+        "description": "Shown when the code can't be checked for an unknown reason"
+    },
+    "createPinEnterTitle": "Choose a 6-digit PIN",
+    "@createPinEnterTitle": {
+        "description": "Shown when the user enters a new PIN"
+    },
+    "createPinConfirmTitle": "Enter the same PIN again",
+    "@createPinConfirmTitle": {
+        "description": "Shown when the user confirms the new PIN"
+    },
+    "createPinErrorWeak": "This PIN is easy to guess. Choose another one",
+    "@createPinErrorWeak": {
+        "description": "Shown for all-same or sequential PINs"
+    },
+    "createPinErrorMismatch": "PINs don't match. Try again",
+    "@createPinErrorMismatch": {
+        "description": "Shown when the confirmation differs from the first PIN"
+    },
+    "createPinErrorNetwork": "Check your internet connection and try again",
+    "@createPinErrorNetwork": {
+        "description": "Shown when the PIN can't be saved because of a network problem"
+    },
+    "createPinErrorServer": "Our servers are having trouble, try again later",
+    "@createPinErrorServer": {
+        "description": "Shown when the PIN can't be saved because of a server problem"
+    },
+    "createPinErrorUnknown": "Something went wrong",
+    "@createPinErrorUnknown": {
+        "description": "Shown when the PIN can't be saved for an unknown reason"
+    },
+    "loginTitle": "Welcome to Pocket Wallet",
+    "@loginTitle": {
+        "description": "Heading of the Login page"
+    },
+    "loginSubtitle": "Enter your mobile number and we'll send you a code to log in",
+    "@loginSubtitle": {
+        "description": "Text under the Login heading"
+    },
+    "otpTitle": "Enter the code",
+    "@otpTitle": {
+        "description": "Heading of the code page"
+    },
+    "createPinSubtitle": "You'll use it to open your wallet and confirm payments",
+    "@createPinSubtitle": {
+        "description": "Text under the create PIN heading"
     }
 }
