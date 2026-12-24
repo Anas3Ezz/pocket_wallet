@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pocket_wallet/core/error/failure.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/create_pin_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/create_pin_view.dart';
 
@@ -82,6 +83,48 @@ void main() {
       );
 
       expect(find.text("PINs don't match. Try again"), findsOneWidget);
+    });
+
+    testWidgets('shows the network error message', (tester) async {
+      await pumpCreatePinView(
+        tester,
+        const CreatePinState(
+          status: CreatePinStatus.error,
+          failure: NetworkFailure(),
+        ),
+      );
+
+      expect(
+        find.text('Check your internet connection and try again'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the server error message', (tester) async {
+      await pumpCreatePinView(
+        tester,
+        const CreatePinState(
+          status: CreatePinStatus.error,
+          failure: ServerFailure(),
+        ),
+      );
+
+      expect(
+        find.text('Our servers are having trouble, try again later'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows the unknown error message', (tester) async {
+      await pumpCreatePinView(
+        tester,
+        const CreatePinState(
+          status: CreatePinStatus.error,
+          failure: UnknownFailure(),
+        ),
+      );
+
+      expect(find.text('Something went wrong'), findsOneWidget);
     });
   });
 }
