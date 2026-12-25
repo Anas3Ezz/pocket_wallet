@@ -58,17 +58,17 @@
     "@homeRetryButton": {
         "description": "Button that reloads Home after an error"
     },
-    "homeErrorMessage": "Something went wrong",
-    "@homeErrorMessage": {
-        "description": "Shown when Home fails to load"
+    "errorNetwork": "Check your internet connection and try again",
+    "@errorNetwork": {
+        "description": "Shown when an action fails because of a network problem"
     },
-    "homeErrorNetwork": "Check your internet connection and try again",
-    "@homeErrorNetwork": {
-        "description": "Shown when Home fails to load because of a network problem"
+    "errorServer": "Our servers are having trouble, try again later",
+    "@errorServer": {
+        "description": "Shown when an action fails because of a server problem"
     },
-    "homeErrorServer": "Our servers are having trouble, try again later",
-    "@homeErrorServer": {
-        "description": "Shown when Home fails to load because of a server problem"
+    "errorUnknown": "Something went wrong",
+    "@errorUnknown": {
+        "description": "Shown when an action fails for an unknown reason"
     },
     "loginPhoneLabel": "10 1234 5678",
     "@loginPhoneLabel": {
@@ -85,18 +85,6 @@
     "loginErrorLockedOut": "Too many tries. Try again in 2 hours",
     "@loginErrorLockedOut": {
         "description": "Shown when the phone number is locked after too many codes"
-    },
-    "loginErrorNetwork": "Check your internet connection and try again",
-    "@loginErrorNetwork": {
-        "description": "Shown when the code can't be sent because of a network problem"
-    },
-    "loginErrorServer": "Our servers are having trouble, try again later",
-    "@loginErrorServer": {
-        "description": "Shown when the code can't be sent because of a server problem"
-    },
-    "loginErrorUnknown": "Something went wrong",
-    "@loginErrorUnknown": {
-        "description": "Shown when the code can't be sent for an unknown reason"
     },
     "otpSentTo": "We sent a 6-digit code to {phone}",
     "@otpSentTo": {
@@ -145,18 +133,6 @@
     "@otpErrorTooManyTries": {
         "description": "Shown after 5 wrong codes"
     },
-    "otpErrorNetwork": "Check your internet connection and try again",
-    "@otpErrorNetwork": {
-        "description": "Shown when the code can't be checked because of a network problem"
-    },
-    "otpErrorServer": "Our servers are having trouble, try again later",
-    "@otpErrorServer": {
-        "description": "Shown when the code can't be checked because of a server problem"
-    },
-    "otpErrorUnknown": "Something went wrong",
-    "@otpErrorUnknown": {
-        "description": "Shown when the code can't be checked for an unknown reason"
-    },
     "createPinEnterTitle": "Choose a 6-digit PIN",
     "@createPinEnterTitle": {
         "description": "Shown when the user enters a new PIN"
@@ -172,18 +148,6 @@
     "createPinErrorMismatch": "PINs don't match. Try again",
     "@createPinErrorMismatch": {
         "description": "Shown when the confirmation differs from the first PIN"
-    },
-    "createPinErrorNetwork": "Check your internet connection and try again",
-    "@createPinErrorNetwork": {
-        "description": "Shown when the PIN can't be saved because of a network problem"
-    },
-    "createPinErrorServer": "Our servers are having trouble, try again later",
-    "@createPinErrorServer": {
-        "description": "Shown when the PIN can't be saved because of a server problem"
-    },
-    "createPinErrorUnknown": "Something went wrong",
-    "@createPinErrorUnknown": {
-        "description": "Shown when the PIN can't be saved for an unknown reason"
     },
     "loginTitle": "Welcome to Pocket Wallet",
     "@loginTitle": {

@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
-import 'package:pocket_wallet/core/error/failure.dart';
+import 'package:pocket_wallet/core/error/failure_message.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/create_pin_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/widgets/auth_header.dart';
@@ -47,11 +47,8 @@ class _CreatePinViewState extends State<CreatePinView> {
       switch (state.status) {
         CreatePinStatus.weakPin => l10n.createPinErrorWeak,
         CreatePinStatus.mismatch => l10n.createPinErrorMismatch,
-        CreatePinStatus.error => switch (state.failure) {
-          NetworkFailure() => l10n.createPinErrorNetwork,
-          ServerFailure() => l10n.createPinErrorServer,
-          UnknownFailure() || null => l10n.createPinErrorUnknown,
-        },
+        CreatePinStatus.error =>
+          state.failure?.message(l10n) ?? l10n.errorUnknown,
         CreatePinStatus.idle ||
         CreatePinStatus.saving ||
         CreatePinStatus.saved => null,
