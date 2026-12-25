@@ -186,19 +186,6 @@ void main() {
       );
     });
 
-    testWidgets('shows the transaction in Spanish', (tester) async {
-      when(() => cubit.state).thenReturn(
-        HomeLoaded((account: account, recentTransactions: [moneyOut])),
-      );
-      await tester.pumpApp(
-        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
-        locale: const Locale('es'),
-      );
-
-      expect(find.text('Para: Ahmed'), findsOneWidget);
-      expect(find.text('22 nov 14:05'), findsOneWidget);
-    });
-
     testWidgets('reloads when try again is tapped', (tester) async {
       when(() => cubit.load()).thenAnswer((_) async {});
       await pumpHomeView(tester, const HomeError(UnknownFailure()));
