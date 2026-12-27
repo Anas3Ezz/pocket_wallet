@@ -57,5 +57,20 @@ void main() {
 
       expect(changed, isNull);
     });
+
+    testWidgets('keeps the keypad left to right in RTL', (tester) async {
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        Scaffold(
+          body: PinPad(value: '', onChanged: (_) {}),
+        ),
+        textDirection: TextDirection.rtl,
+      );
+
+      expect(
+        tester.getCenter(find.text('1')).dx,
+        lessThan(tester.getCenter(find.text('3')).dx),
+      );
+    });
   });
 }

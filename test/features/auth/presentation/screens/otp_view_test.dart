@@ -252,5 +252,14 @@ void main() {
       expect(find.text('login screen'), findsOneWidget);
       expect(find.text('Too many tries. Try again in 2 hours'), findsOneWidget);
     });
+
+    testWidgets('keeps the phone number left to right', (tester) async {
+      await pumpOtpView(tester);
+
+      expect(
+        find.text('We sent a 6-digit code to \u2066+20 10 1234 5678\u2069'),
+        findsOneWidget,
+      );
+    });
   });
 }
