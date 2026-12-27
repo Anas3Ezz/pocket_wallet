@@ -75,5 +75,19 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('keeps the phone field left to right in RTL', (tester) async {
+      when(() => cubit.state).thenReturn(const LoginIdle());
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        BlocProvider<LoginCubit>.value(value: cubit, child: const LoginView()),
+        textDirection: TextDirection.rtl,
+      );
+
+      expect(
+        Directionality.of(tester.element(find.byType(TextField))),
+        TextDirection.ltr,
+      );
+    });
   });
 }

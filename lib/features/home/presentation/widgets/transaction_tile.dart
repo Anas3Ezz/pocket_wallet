@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/core/money/money_formatter.dart';
 import 'package:pocket_wallet/core/theme/app_theme.dart';
@@ -54,6 +54,7 @@ class const TransactionTile({required final Transaction transaction, super.key})
       ),
       trailing: Text(
         '${isMoneyIn ? '+' : '-'}$amount',
+        textDirection: TextDirection.ltr,
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w700,
           color: isMoneyIn ? AppColors.success : theme.colorScheme.onSurface,

@@ -12,44 +12,47 @@ class const CodeInput({
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Stack(
-      children: [
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: controller,
-          builder: (context, value, _) => Row(
-            children: [
-              for (var i = 0; i < length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _Box(
-                    digit: i < value.text.length ? value.text[i] : '',
-                    active: enabled && i == value.text.length,
-                    hasError: hasError,
-                    colors: colors,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (context, value, _) => Row(
+              children: [
+                for (var i = 0; i < length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: _Box(
+                      digit: i < value.text.length ? value.text[i] : '',
+                      active: enabled && i == value.text.length,
+                      hasError: hasError,
+                      colors: colors,
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
-        ),
-        Positioned.fill(
-          child: Opacity(
-            opacity: 0,
-            child: TextField(
-              controller: controller,
-              enabled: enabled,
-              autofocus: true,
-              showCursor: false,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(length),
-              ],
-              onChanged: onChanged,
             ),
           ),
-        ),
-      ],
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0,
+              child: TextField(
+                controller: controller,
+                enabled: enabled,
+                autofocus: true,
+                showCursor: false,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(length),
+                ],
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

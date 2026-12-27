@@ -208,8 +208,8 @@ class const _TimerPill({
 
 String _formatPhone(String phone) {
   final digits = phone.substring(3);
-  return '+20 ${digits.substring(0, 2)} ${digits.substring(2, 6)} '
-      '${digits.substring(6)}';
+  return '\u2066+20 ${digits.substring(0, 2)} ${digits.substring(2, 6)} '
+      '${digits.substring(6)}\u2069';
 }
 
 String _formatSeconds(int seconds) =>

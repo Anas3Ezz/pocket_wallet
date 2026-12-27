@@ -20,53 +20,56 @@ class const PinPad({
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dotColor = hasError ? colors.error : colors.primary;
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i < value.length ? dotColor : Colors.transparent,
-                  border: Border.all(
-                    color: i < value.length
-                        ? dotColor
-                        : colors.onSurfaceVariant.withValues(alpha: 0.4),
-                    width: 1.5,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < value.length ? dotColor : Colors.transparent,
+                    border: Border.all(
+                      color: i < value.length
+                          ? dotColor
+                          : colors.onSurfaceVariant.withValues(alpha: 0.4),
+                      width: 1.5,
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        for (final row in const [
-          ['1', '2', '3'],
-          ['4', '5', '6'],
-          ['7', '8', '9'],
-        ])
-          Row(
-            children: [
-              for (final digit in row)
-                _Key(onTap: enabled ? () => _add(digit) : null, label: digit),
             ],
           ),
-        Row(
-          children: [
-            const Expanded(child: SizedBox()),
-            _Key(onTap: enabled ? () => _add('0') : null, label: '0'),
-            _Key(
-              onTap: enabled ? _remove : null,
-              icon: Icons.backspace_outlined,
+          const SizedBox(height: 24),
+          for (final row in const [
+            ['1', '2', '3'],
+            ['4', '5', '6'],
+            ['7', '8', '9'],
+          ])
+            Row(
+              children: [
+                for (final digit in row)
+                  _Key(onTap: enabled ? () => _add(digit) : null, label: digit),
+              ],
             ),
-          ],
-        ),
-      ],
+          Row(
+            children: [
+              const Expanded(child: SizedBox()),
+              _Key(onTap: enabled ? () => _add('0') : null, label: '0'),
+              _Key(
+                onTap: enabled ? _remove : null,
+                icon: Icons.backspace_outlined,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

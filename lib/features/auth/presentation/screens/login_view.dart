@@ -56,18 +56,21 @@ class _LoginViewState extends State<LoginView> {
                           subtitle: l10n.loginSubtitle,
                         ),
                         const SizedBox(height: 40),
-                        TextField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          style: Theme.of(context).textTheme.titleMedium,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(11),
-                          ],
-                          decoration: InputDecoration(
-                            hintText: l10n.loginPhoneLabel,
-                            prefixText: '\u{1F1EA}\u{1F1EC}  +20  ',
-                            errorText: _errorText(l10n, state),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            style: Theme.of(context).textTheme.titleMedium,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(11),
+                            ],
+                            decoration: InputDecoration(
+                              hintText: l10n.loginPhoneLabel,
+                              prefixText: '\u{1F1EA}\u{1F1EC}  +20  ',
+                              errorText: _errorText(l10n, state),
+                            ),
                           ),
                         ),
                       ],

@@ -49,11 +49,12 @@ class const BalanceCard({required final Money balance, super.key})
             const SizedBox(height: 12),
             FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
                 balance.format(
                   languageCode: Localizations.localeOf(context).languageCode,
                 ),
+                textDirection: TextDirection.ltr,
                 style: textTheme.headlineLarge?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,

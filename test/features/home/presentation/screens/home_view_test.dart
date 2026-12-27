@@ -232,5 +232,39 @@ void main() {
 
       expect(find.text("Couldn't log out. Try again"), findsOneWidget);
     });
+
+    testWidgets('shows the balance left to right in RTL', (tester) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: const [])),
+      );
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        textDirection: TextDirection.rtl,
+      );
+
+      expect(
+        tester.widget<Text>(find.text('1,250.50 EGP')).textDirection,
+        TextDirection.ltr,
+      );
+    });
+
+    testWidgets('shows a transaction amount left to right in RTL', (
+      tester,
+    ) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        textDirection: TextDirection.rtl,
+      );
+
+      expect(
+        tester.widget<Text>(find.text('-200.00 EGP')).textDirection,
+        TextDirection.ltr,
+      );
+    });
   });
 }
