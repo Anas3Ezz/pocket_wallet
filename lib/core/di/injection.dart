@@ -18,6 +18,12 @@ import 'package:pocket_wallet/features/home/data/repos/fake_home_repository.dart
 import 'package:pocket_wallet/features/home/domain/repos/home_repository.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
+import 'package:pocket_wallet/features/settings/data/repos/local_settings_repository.dart';
+import 'package:pocket_wallet/features/settings/domain/repos/settings_repository.dart';
+import 'package:pocket_wallet/features/settings/domain/usecases/get_language_usecase.dart';
+import 'package:pocket_wallet/features/settings/domain/usecases/save_language_usecase.dart';
+import 'package:pocket_wallet/features/settings/presentation/bloc/locale_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -45,6 +51,13 @@ void configureDependencies() {
     ..registerFactory(() => LoginCubit(getIt()))
     ..registerFactory(() => OtpCubit(getIt(), getIt()))
     ..registerFactory(() => CreatePinCubit(getIt()))
+    ..registerLazySingleton(SharedPreferencesAsync.new)
+    ..registerLazySingleton<SettingsRepository>(
+      () => LocalSettingsRepository(getIt()),
+    )
+    ..registerLazySingleton(() => GetLanguageUseCase(getIt()))
+    ..registerLazySingleton(() => SaveLanguageUseCase(getIt()))
+    ..registerLazySingleton(() => LocaleCubit(getIt(), getIt()))
     ..registerLazySingleton<GoRouter>(
       () => createAppRouter(getIt()),
       dispose: (router) => router.dispose(),

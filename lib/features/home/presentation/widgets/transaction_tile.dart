@@ -21,6 +21,9 @@ class const TransactionTile({required final Transaction transaction, super.key})
         ? AppColors.success
         : theme.colorScheme.onSurfaceVariant;
 
+    final date = DateFormat.MMMd(locale.toString()).add_Hm()
+      ..useNativeDigits = false;
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
@@ -45,9 +48,7 @@ class const TransactionTile({required final Transaction transaction, super.key})
         ),
       ),
       subtitle: Text(
-        DateFormat.MMMd(locale.toString())
-            .add_Hm()
-            .format(transaction.createdAt),
+        date.format(transaction.createdAt),
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
