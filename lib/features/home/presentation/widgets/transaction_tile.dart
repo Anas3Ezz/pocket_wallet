@@ -12,9 +12,11 @@ class const TransactionTile({required final Transaction transaction, super.key})
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context);
     final isMoneyIn = transaction.type == TransactionType.moneyIn;
-    final amount = transaction.amount.value.format();
+    final amount = transaction.amount.value.format(
+      languageCode: locale.languageCode,
+    );
     final accent = isMoneyIn
         ? AppColors.success
         : theme.colorScheme.onSurfaceVariant;
@@ -43,7 +45,9 @@ class const TransactionTile({required final Transaction transaction, super.key})
         ),
       ),
       subtitle: Text(
-        DateFormat.MMMd(locale).add_Hm().format(transaction.createdAt),
+        DateFormat.MMMd(locale.toString())
+            .add_Hm()
+            .format(transaction.createdAt),
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
