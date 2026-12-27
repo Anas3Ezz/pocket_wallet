@@ -6,9 +6,10 @@ Goal: find where each SOLID principle already holds and where it bends, then ref
 
 | Topic | Decision | Why |
 |---|---|---|
-| Digits in Arabic | Western `0-9` (`1,250.50 ج.م.`) | Common in Egyptian banking apps. No digit mapping, and tests use the same numbers in both languages. |
+| Amounts in Arabic | Arabic digits and separators, label always `EGP` (`١٬٢٥٠٫٥٠ EGP`) | Amounts read naturally in Arabic; `EGP` stays the same in both languages. |
+| Other numbers in Arabic | Western `0-9` for phone numbers, dates and the code countdown | Only amounts switch to Arabic digits. |
 | Picking the language | In-app switch now, saved after restart | Users can choose a language that differs from the phone's. |
-| Spanish (`app_es.arb`) | Remove | Template leftover. The app targets Egypt: English and Arabic only. |
+| Spanish (`app_es.arb`) | Remove first, in its own PR | Template leftover. The app targets Egypt: English and Arabic only. |
 | Arabic font | IBM Plex Sans Arabic via `google_fonts` | Pairs with Inter. No new dependency. |
 | Saving the language | `shared_preferences` (new dependency, added in step 7) | The right tool for a setting that is not secret. It can also hold the "first run" flag that fixes the iOS reinstall issue. |
 | Where the switch lives | A language button in the Login and Home app bars | Profile (Story 6) does not exist yet. The switch moves there later. |
@@ -31,7 +32,7 @@ Adding something new should not mean editing many old places.
 
 - Holds: `Failure` is `sealed`, so every `switch` must handle every case.
 - Bends: a new failure type means editing 4 switches and adding 4 strings. The same network message exists 4 times (`homeErrorNetwork`, `loginErrorNetwork`, `otpErrorNetwork`, `createPinErrorNetwork`). In Arabic it would be translated 4 times.
-- Bends: `MoneyFormatter` hardcodes `,`, `.` and `EGP`. Supporting Arabic means rewriting it instead of passing a locale.
+- Bends: `MoneyFormatter` always returns Western digits. Supporting Arabic digits means changing it, not just its callers.
 
 ### L: Liskov Substitution
 
@@ -64,10 +65,11 @@ Each step is one small PR, in this order.
 - Replace the 12 screen-specific error keys with `errorNetwork`, `errorServer`, `errorUnknown`.
 - Screens keep only their own messages (wrong code, weak PIN, ...).
 
-### 2. Locale-aware `MoneyFormatter` (O)
+### 2. Arabic digits in `MoneyFormatter` (O)
 
-- Take the locale and return the right currency label (`EGP` / `ج.م.`) and sign position.
+- `format()` takes a required `languageCode`. For `ar` it maps `0-9`, `,` and `.` to `٠-٩`, `٬` and `٫`. The label stays `EGP`.
 - Keep `Decimal`. Do not use `intl`'s `NumberFormat`: it takes a `double`.
+- Where `-` and `EGP` sit in RTL is checked in step 3.
 
 ### 3. RTL-safe layout
 
@@ -99,13 +101,14 @@ Each step is one small PR, in this order.
 
 ### 8. Build Arabic
 
-- Add `app_ar.arb` and remove `app_es.arb`.
+- Add `app_ar.arb` and add `ar` to iOS `CFBundleLocalizations`.
 - Use IBM Plex Sans Arabic when the locale is Arabic.
 - Widget tests pumped with `Locale('ar')`: text is Arabic and the direction is RTL.
-- Replace the "shows the transaction in Spanish" test with an Arabic one.
+- Widget test for a transaction in Arabic: Arabic text, amount in Arabic digits, date in `0-9`.
+- `DateFormat` with the `ar` locale may print Arabic digits; force `0-9` for dates.
 
 ## Out of scope
 
-- Arabic-Indic digits.
+- Arabic digits for phone numbers, dates and countdowns.
 - Real backend (Dart Frog).
 - Profile screen (Story 6). It will host the language switch later.
