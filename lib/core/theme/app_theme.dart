@@ -47,8 +47,11 @@ class AppTheme {
 
   static ThemeData _build(ColorScheme colors, Color background) {
     final base = ThemeData(colorScheme: colors, useMaterial3: true);
-    final textTheme = GoogleFonts.interTextTheme(base.textTheme)
-        .apply(bodyColor: colors.onSurface, displayColor: colors.onSurface);
+    final textTheme = GoogleFonts.interTextTheme(base.textTheme).apply(
+      bodyColor: colors.onSurface,
+      displayColor: colors.onSurface,
+      fontFamilyFallback: [GoogleFonts.ibmPlexSansArabic().fontFamily!],
+    );
     final rounded = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
     );

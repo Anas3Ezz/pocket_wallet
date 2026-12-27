@@ -158,7 +158,9 @@ void main() {
         HomeLoaded((account: account, recentTransactions: const [])),
       );
 
-      final button = tester.widget<TextButton>(find.byType(TextButton));
+      final button = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'See all'),
+      );
       expect(button.onPressed, isNull);
     });
 
@@ -265,6 +267,33 @@ void main() {
         tester.widget<Text>(find.text('-200.00 EGP')).textDirection,
         TextDirection.ltr,
       );
+    });
+
+    testWidgets('shows a transaction in Arabic', (tester) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        locale: const Locale('ar'),
+      );
+
+      expect(find.text('إلى: Ahmed'), findsOneWidget);
+      expect(find.text('-٢٠٠٫٠٠ EGP'), findsOneWidget);
+    });
+
+    testWidgets('keeps 0-9 digits in Arabic dates', (tester) async {
+      when(() => cubit.state).thenReturn(
+        HomeLoaded((account: account, recentTransactions: [moneyOut])),
+      );
+      tester.useSmallPhoneScreen();
+      await tester.pumpApp(
+        BlocProvider<HomeCubit>.value(value: cubit, child: const HomeView()),
+        locale: const Locale('ar'),
+      );
+
+      expect(find.text('22 نوفمبر 14:05'), findsOneWidget);
     });
   });
 }

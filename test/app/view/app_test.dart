@@ -2,22 +2,33 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:pocket_wallet/app/app.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
+import 'package:pocket_wallet/features/settings/presentation/bloc/locale_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/helpers.dart';
+
+class _MockPreferences extends Mock implements SharedPreferencesAsync;
 
 GoRouter get _router => getIt<GoRouter>();
 
 String _currentPath() => _router.routeInformationProvider.value.uri.path;
 
 void main() {
-  setUp(() {
+  late _MockPreferences preferences;
+
+  setUp(() async {
     FlutterSecureStorage.setMockInitialValues({});
     configureDependencies();
+    preferences = _MockPreferences();
+    when(() => preferences.setString(any(), any())).thenAnswer((_) async {});
+    await getIt.unregister<SharedPreferencesAsync>();
+    getIt.registerSingleton<SharedPreferencesAsync>(preferences);
   });
 
   Future<void> logIn(WidgetTester tester) async {
@@ -185,6 +196,76 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('1,250.50 EGP'), findsOneWidget);
+    });
+
+    testWidgets('switches login to Arabic and right to left', (tester) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('العربية'));
+      await tester.pumpAndSettle();
+
+      final title = find.text('مرحبًا بك في Pocket Wallet');
+      expect(title, findsOneWidget);
+      expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+    });
+
+    testWidgets('switches home back to English', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('العربية'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Balance'), findsOneWidget);
+    });
+
+    testWidgets('saves the chosen language', (tester) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('العربية'));
+      await tester.pumpAndSettle();
+
+      verify(() => preferences.setString('language', 'ar')).called(1);
+    });
+
+    testWidgets('opens in the saved language', (tester) async {
+      when(() => preferences.getString('language'))
+          .thenAnswer((_) async => 'ar');
+      await getIt<LocaleCubit>().loadLanguage();
+
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      expect(find.text('إرسال الرمز'), findsOneWidget);
+    });
+
+    testWidgets('follows an Arabic phone when nothing is saved', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('ar', 'EG')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      expect(find.text('إرسال الرمز'), findsOneWidget);
+    });
+
+    testWidgets('uses English when the phone language is not supported', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('fr')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Send code'), findsOneWidget);
     });
   });
 }

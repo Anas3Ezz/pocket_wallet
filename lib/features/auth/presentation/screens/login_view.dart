@@ -6,6 +6,7 @@ import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/error/failure_message.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/login_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/widgets/auth_header.dart';
+import 'package:pocket_wallet/features/settings/presentation/widgets/language_button.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
 
 class const LoginView({super.key}) extends StatefulWidget {
@@ -34,6 +35,7 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
+      appBar: AppBar(actions: const [LanguageButton()]),
       body: SafeArea(
         child: BlocConsumer<LoginCubit, LoginState>(
           listener: (context, state) {
@@ -44,7 +46,7 @@ class _LoginViewState extends State<LoginView> {
           builder: (context, state) {
             final sending = state is LoginSending;
             return Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               child: Column(
                 children: [
                   Expanded(

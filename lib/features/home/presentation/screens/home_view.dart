@@ -13,6 +13,7 @@ import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecas
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/balance_card.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/recent_transactions.dart';
+import 'package:pocket_wallet/features/settings/presentation/widgets/language_button.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
 
 class const HomeView({super.key}) extends StatelessWidget {
@@ -25,6 +26,7 @@ class const HomeView({super.key}) extends StatelessWidget {
         appBar: AppBar(
           title: Text(context.l10n.homeAppBarTitle),
           actions: [
+            const LanguageButton(),
             IconButton(
               icon: const Icon(Icons.logout_rounded),
               tooltip: context.l10n.homeLogoutTooltip,

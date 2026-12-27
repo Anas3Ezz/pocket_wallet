@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:pocket_wallet/features/settings/presentation/bloc/locale_cubit.dart';
 
 class const AppBlocObserver() extends BlocObserver {
   @override
@@ -32,8 +33,9 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   configureDependencies();
   try {
     await getIt<AuthCubit>().checkSession();
+    await getIt<LocaleCubit>().loadLanguage();
   } on Object catch (error, stackTrace) {
-    log('checkSession failed: $error', stackTrace: stackTrace);
+    log('startup failed: $error', stackTrace: stackTrace);
   }
 
   runApp(await builder());

@@ -164,5 +164,13 @@
     "createPinSubtitle": "You'll use it to open your wallet and confirm payments",
     "@createPinSubtitle": {
         "description": "Text under the create PIN heading"
+    },
+    "languageSwitchButton": "العربية",
+    "@languageSwitchButton": {
+        "description": "Button that switches to the other language, written in that language"
+    },
+    "languageSaveError": "Couldn't save your language. Try again",
+    "@languageSaveError": {
+        "description": "Shown when the chosen language can't be saved"
     }
 }
