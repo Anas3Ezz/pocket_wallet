@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
-import 'package:pocket_wallet/core/error/failure.dart';
+import 'package:pocket_wallet/core/error/failure_message.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/login_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/widgets/auth_header.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
@@ -26,9 +26,7 @@ class _LoginViewState extends State<LoginView> {
       switch (state) {
         LoginInvalidPhone() => l10n.loginErrorInvalidPhone,
         LoginLockedOut() => l10n.loginErrorLockedOut,
-        LoginError(failure: NetworkFailure()) => l10n.loginErrorNetwork,
-        LoginError(failure: ServerFailure()) => l10n.loginErrorServer,
-        LoginError(failure: UnknownFailure()) => l10n.loginErrorUnknown,
+        LoginError(:final failure) => failure.message(l10n),
         LoginIdle() || LoginSending() || LoginCodeSent() => null,
       };
 

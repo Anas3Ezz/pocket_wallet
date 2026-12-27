@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
-import 'package:pocket_wallet/core/error/failure.dart';
+import 'package:pocket_wallet/core/error/failure_message.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/otp_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/widgets/auth_header.dart';
@@ -82,11 +82,7 @@ class _OtpViewState extends State<OtpView> {
         OtpStatus.wrongCode => l10n.otpErrorWrongCode,
         OtpStatus.expired => l10n.otpErrorExpired,
         OtpStatus.tooManyTries => l10n.otpErrorTooManyTries,
-        OtpStatus.error => switch (state.failure) {
-          NetworkFailure() => l10n.otpErrorNetwork,
-          ServerFailure() => l10n.otpErrorServer,
-          UnknownFailure() || null => l10n.otpErrorUnknown,
-        },
+        OtpStatus.error => state.failure?.message(l10n) ?? l10n.errorUnknown,
         _ => null,
       };
 
