@@ -56,7 +56,11 @@
     },
     "homeRetryButton": "Try again",
     "@homeRetryButton": {
-        "description": "Button that reloads Home after an error"
+        "description": "Button that loads again after an error"
+    },
+    "transactionsTitle": "Transactions",
+    "@transactionsTitle": {
+        "description": "Title of the transaction history page"
     },
     "errorNetwork": "Check your internet connection and try again",
     "@errorNetwork": {

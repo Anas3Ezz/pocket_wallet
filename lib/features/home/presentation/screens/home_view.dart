@@ -5,13 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
-import 'package:pocket_wallet/core/error/failure.dart';
-import 'package:pocket_wallet/core/error/failure_message.dart';
 import 'package:pocket_wallet/features/auth/domain/entities/auth_status.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/balance_card.dart';
+import 'package:pocket_wallet/features/home/presentation/widgets/load_error.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/recent_transactions.dart';
 import 'package:pocket_wallet/features/settings/presentation/widgets/language_button.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
@@ -37,7 +36,10 @@ class const HomeView({super.key}) extends StatelessWidget {
         body: BlocBuilder<HomeCubit, HomeState>(
           builder: (context, state) => switch (state) {
             HomeLoading() => const Center(child: CircularProgressIndicator()),
-            HomeError(:final failure) => _HomeError(failure: failure),
+            HomeError(:final failure) => LoadError(
+              failure: failure,
+              onRetry: () => context.read<HomeCubit>().load(),
+            ),
             HomeLoaded(:final data) => _HomeContent(data: data),
           },
         ),
@@ -71,26 +73,6 @@ class const _HomeContent({required final HomeData data})
         const SizedBox(height: 32),
         RecentTransactions(transactions: data.recentTransactions),
       ],
-    );
-  }
-}
-
-class const _HomeError({required final Failure failure})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(failure.message(context.l10n)),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: () => context.read<HomeCubit>().load(),
-            child: Text(context.l10n.homeRetryButton),
-          ),
-        ],
-      ),
     );
   }
 }

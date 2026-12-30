@@ -176,6 +176,61 @@ void main() {
       expect(_currentPath(), AppRoutes.login);
     });
 
+    testWidgets('opens all transactions from see all', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('See all'));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.transactions);
+      expect(find.text('Transactions'), findsOneWidget);
+      expect(find.text('To: Ahmed'), findsOneWidget);
+    });
+
+    testWidgets('returns home from the transactions', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('See all'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.home);
+    });
+
+    testWidgets('loads every transaction while scrolling', (tester) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('See all'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('+455.00 EGP'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      expect(find.text('+455.00 EGP'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('keeps a logged-out user away from the transactions', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+
+      _router.go(AppRoutes.transactions);
+      await tester.pumpAndSettle();
+
+      expect(_currentPath(), AppRoutes.login);
+    });
+
     testWidgets('uses the dark theme when the phone is in dark mode', (
       tester,
     ) async {

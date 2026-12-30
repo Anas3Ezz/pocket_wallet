@@ -152,18 +152,6 @@ void main() {
       expect(button.onPressed, isNull);
     });
 
-    testWidgets('disables see all until it is built', (tester) async {
-      await pumpHomeView(
-        tester,
-        HomeLoaded((account: account, recentTransactions: const [])),
-      );
-
-      final button = tester.widget<TextButton>(
-        find.widgetWithText(TextButton, 'See all'),
-      );
-      expect(button.onPressed, isNull);
-    });
-
     testWidgets('shows a friendly error message', (tester) async {
       await pumpHomeView(tester, const HomeError(UnknownFailure()));
 

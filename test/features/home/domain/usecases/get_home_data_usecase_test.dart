@@ -40,7 +40,7 @@ void main() {
 
   group('GetHomeDataUseCase', () {
     test('returns the account', () async {
-      when(() => repository.getTransactions())
+      when(() => repository.getTransactions(offset: 0, limit: 5))
           .thenAnswer((_) async => const ApiSuccess([]));
 
       final result = await useCase();
@@ -49,43 +49,21 @@ void main() {
       expect((result as ApiSuccess<HomeData>).data.account, account);
     });
 
-    test('returns transactions newest first', () async {
-      when(() => repository.getTransactions()).thenAnswer(
-        (_) async => ApiSuccess([
-          transactionOnDay(1),
-          transactionOnDay(3),
-          transactionOnDay(2),
-        ]),
-      );
+    test('returns the 5 most recent transactions', () async {
+      final recent = [for (var day = 5; day >= 1; day--) transactionOnDay(day)];
+      when(() => repository.getTransactions(offset: 0, limit: 5))
+          .thenAnswer((_) async => ApiSuccess(recent));
 
       final result = await useCase() as ApiSuccess<HomeData>;
 
-      expect(result.data.recentTransactions, [
-        transactionOnDay(3),
-        transactionOnDay(2),
-        transactionOnDay(1),
-      ]);
-    });
-
-    test('returns only the 5 most recent transactions', () async {
-      when(() => repository.getTransactions()).thenAnswer(
-        (_) async => ApiSuccess([
-          for (var day = 1; day <= 7; day++) transactionOnDay(day),
-        ]),
-      );
-
-      final result = await useCase() as ApiSuccess<HomeData>;
-
-      expect(result.data.recentTransactions, [
-        for (var day = 7; day >= 3; day--) transactionOnDay(day),
-      ]);
+      expect(result.data.recentTransactions, recent);
     });
 
     test('returns the failure when the account fails', () async {
       const failure = NetworkFailure();
       when(() => repository.getAccount())
           .thenAnswer((_) async => const ApiFailure(failure));
-      when(() => repository.getTransactions())
+      when(() => repository.getTransactions(offset: 0, limit: 5))
           .thenAnswer((_) async => const ApiSuccess([]));
 
       final result = await useCase();
@@ -95,7 +73,7 @@ void main() {
 
     test('returns the failure when the transactions fail', () async {
       const failure = ServerFailure();
-      when(() => repository.getTransactions())
+      when(() => repository.getTransactions(offset: 0, limit: 5))
           .thenAnswer((_) async => const ApiFailure(failure));
 
       final result = await useCase();
@@ -106,7 +84,7 @@ void main() {
     test('returns the account failure when both calls fail', () async {
       when(() => repository.getAccount())
           .thenAnswer((_) async => const ApiFailure(NetworkFailure()));
-      when(() => repository.getTransactions())
+      when(() => repository.getTransactions(offset: 0, limit: 5))
           .thenAnswer((_) async => const ApiFailure(ServerFailure()));
 
       final result = await useCase();
