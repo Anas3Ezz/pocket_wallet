@@ -79,8 +79,9 @@ Each step is one small PR, in this order.
 
 ### 4. Split `OtpView` (S)
 
-- Move `_formatPhone` to `core/`. Login's `+20` prefix uses the same rule.
-- Move the countdown into its own widget.
+- Move the countdown and resend button into their own widget. The timer stays in `OtpView`.
+- Rebuild only the code field and the countdown each second.
+- Keep `_formatPhone` in `OtpView` until a second screen needs it.
 
 ### 5. Reusable components (S)
 
