@@ -83,12 +83,14 @@ Each step is one small PR, in this order.
 - Rebuild only the code field and the countdown each second.
 - Keep `_formatPhone` in `OtpView` until a second screen needs it.
 
-### 5. Reusable components (S)
+### 5. Reusable components (S): postponed
 
-- `LoadingButton`: login and create PIN both build a `FilledButton` with the same 2.5-width spinner.
-- `ErrorView` with retry, taken from Home.
+- `LoadingButton`: only Login has a button with a spinner inside. Extract it when Send Money needs one.
+- `ErrorView` with retry: done as `LoadError` in the home feature, with the Transactions screen.
 
-### 6. `AuthCubit` through `BlocProvider` (D)
+### 6. `AuthCubit` through `BlocProvider` (D): postponed
+
+The current code works, and the change adds nothing for users.
 
 - Provide it once above `MaterialApp.router` with `BlocProvider.value`.
 - Widgets use `context.read<AuthCubit>()` instead of `getIt`.

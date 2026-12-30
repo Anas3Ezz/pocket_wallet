@@ -12,6 +12,7 @@
     "homeTransactionTo": "إلى: {name}",
     "homeTransactionFrom": "من: {name}",
     "homeRetryButton": "إعادة المحاولة",
+    "transactionsTitle": "المعاملات",
     "errorNetwork": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى",
     "errorServer": "نواجه مشكلة في خوادمنا، حاول مرة أخرى لاحقًا",
     "errorUnknown": "حدث خطأ ما",

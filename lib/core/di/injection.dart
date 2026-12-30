@@ -17,7 +17,9 @@ import 'package:pocket_wallet/features/auth/presentation/bloc/otp_cubit.dart';
 import 'package:pocket_wallet/features/home/data/repos/fake_home_repository.dart';
 import 'package:pocket_wallet/features/home/domain/repos/home_repository.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
+import 'package:pocket_wallet/features/home/domain/usecases/get_transactions_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
+import 'package:pocket_wallet/features/home/presentation/bloc/transactions_cubit.dart';
 import 'package:pocket_wallet/features/settings/data/repos/local_settings_repository.dart';
 import 'package:pocket_wallet/features/settings/domain/repos/settings_repository.dart';
 import 'package:pocket_wallet/features/settings/domain/usecases/get_language_usecase.dart';
@@ -33,6 +35,8 @@ void configureDependencies() {
     ..registerLazySingleton<HomeRepository>(FakeHomeRepository.new)
     ..registerLazySingleton(() => GetHomeDataUseCase(getIt()))
     ..registerFactory(() => HomeCubit(getIt()))
+    ..registerLazySingleton(() => GetTransactionsUseCase(getIt()))
+    ..registerFactory(() => TransactionsCubit(getIt()))
     ..registerLazySingleton(
       () => const FlutterSecureStorage(
         iOptions: IOSOptions(

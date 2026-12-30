@@ -4,7 +4,7 @@
 
 - Persona: anas, 28, freelancer. Gets paid by clients and sends money to family.
 - Single currency (EGP) for now.
-- Balance and transactions come from fake local data in Sprint 1. No pagination yet.
+- Balance and transactions come from fake local data in Sprint 1. The full history loads 20 transactions at a time.
 - "Counterparty" = the person or business on the other side of a transaction.
 - Login: OTP is 6 digits, valid for 2 minutes. Resend allowed after 60 seconds, max 3 resends. Max 5 wrong attempts per code.
 - PIN is 6 digits. Rejected as too easy: all-same digits, or ascending/descending sequences.

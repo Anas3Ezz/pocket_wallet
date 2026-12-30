@@ -20,8 +20,11 @@ class FakeHomeRepository implements HomeRepository {
   }
 
   @override
-  Future<ApiResult<List<Transaction>>> getTransactions() async {
-    return ApiSuccess([
+  Future<ApiResult<List<Transaction>>> getTransactions({
+    required int offset,
+    required int limit,
+  }) async {
+    final transactions = [
       _transaction(
         '6',
         TransactionType.moneyIn,
@@ -64,7 +67,16 @@ class FakeHomeRepository implements HomeRepository {
         'Client B',
         DateTime(2026, 11, 18, 11),
       ),
-    ]);
+      for (var i = 0; i < 44; i++)
+        _transaction(
+          '${i + 7}',
+          i.isEven ? TransactionType.moneyOut : TransactionType.moneyIn,
+          '${25 + i * 10}.00',
+          i.isEven ? 'Electricity' : 'Client A',
+          DateTime(2026, 11, 14 - i, 8 + i % 12, i),
+        ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return ApiSuccess(transactions.skip(offset).take(limit).toList());
   }
 
   Transaction _transaction(

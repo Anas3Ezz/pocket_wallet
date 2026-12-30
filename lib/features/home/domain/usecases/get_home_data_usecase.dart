@@ -15,23 +15,14 @@ class GetHomeDataUseCase {
   Future<ApiResult<HomeData>> call() async {
     final results = await (
       _repository.getAccount(),
-      _repository.getTransactions(),
+      _repository.getTransactions(offset: 0, limit: recentLimit),
     ).wait;
 
     return switch (results) {
       (ApiFailure(:final failure), _) => ApiFailure(failure),
       (_, ApiFailure(:final failure)) => ApiFailure(failure),
       (ApiSuccess(data: final account), ApiSuccess(data: final transactions)) =>
-        ApiSuccess((
-          account: account,
-          recentTransactions: _newestFirst(transactions),
-        )),
+        ApiSuccess((account: account, recentTransactions: transactions)),
     };
-  }
-
-  List<Transaction> _newestFirst(List<Transaction> transactions) {
-    final sorted = [...transactions]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return sorted.take(recentLimit).toList();
   }
 }

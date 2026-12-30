@@ -6,6 +6,7 @@ import 'package:pocket_wallet/features/auth/presentation/screens/create_pin_page
 import 'package:pocket_wallet/features/auth/presentation/screens/login_page.dart';
 import 'package:pocket_wallet/features/auth/presentation/screens/otp_page.dart';
 import 'package:pocket_wallet/features/home/presentation/screens/home_page.dart';
+import 'package:pocket_wallet/features/home/presentation/screens/transactions_page.dart';
 
 GoRouter createAppRouter(AuthCubit authCubit) {
   return GoRouter(
@@ -39,7 +40,16 @@ GoRouter createAppRouter(AuthCubit authCubit) {
         path: AppRoutes.createPin,
         builder: (_, _) => const CreatePinPage(),
       ),
-      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage()),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (_, _) => const HomePage(),
+        routes: [
+          GoRoute(
+            path: 'transactions',
+            builder: (_, _) => const TransactionsPage(),
+          ),
+        ],
+      ),
     ],
   );
 }

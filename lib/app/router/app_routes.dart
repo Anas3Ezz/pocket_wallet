@@ -3,4 +3,5 @@ class AppRoutes {
   static const otp = '/login/otp';
   static const createPin = '/create-pin';
   static const home = '/home';
+  static const transactions = '/home/transactions';
 }
