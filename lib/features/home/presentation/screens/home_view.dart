@@ -1,59 +1,28 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pocket_wallet/app/router/app_routes.dart';
-import 'package:pocket_wallet/core/di/injection.dart';
-import 'package:pocket_wallet/features/auth/domain/entities/auth_status.dart';
-import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:pocket_wallet/core/widgets/load_error.dart';
 import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/balance_card.dart';
-import 'package:pocket_wallet/features/home/presentation/widgets/load_error.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/recent_transactions.dart';
-import 'package:pocket_wallet/features/settings/presentation/widgets/language_button.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
 
 class const HomeView({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthCubit, AuthState>(
-      bloc: getIt<AuthCubit>(),
-      listener: _onAuthChanged,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(context.l10n.homeAppBarTitle),
-          actions: [
-            const LanguageButton(),
-            IconButton(
-              icon: const Icon(Icons.logout_rounded),
-              tooltip: context.l10n.homeLogoutTooltip,
-              onPressed: () => unawaited(getIt<AuthCubit>().logout()),
-            ),
-          ],
-        ),
-        body: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) => switch (state) {
-            HomeLoading() => const Center(child: CircularProgressIndicator()),
-            HomeError(:final failure) => LoadError(
-              failure: failure,
-              onRetry: () => context.read<HomeCubit>().load(),
-            ),
-            HomeLoaded(:final data) => _HomeContent(data: data),
-          },
-        ),
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.homeAppBarTitle)),
+      body: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) => switch (state) {
+          HomeLoading() => const Center(child: CircularProgressIndicator()),
+          HomeError(:final failure) => LoadError(
+            failure: failure,
+            onRetry: () => context.read<HomeCubit>().load(),
+          ),
+          HomeLoaded(:final data) => _HomeContent(data: data),
+        },
       ),
     );
-  }
-
-  void _onAuthChanged(BuildContext context, AuthState state) {
-    if (state.status == AuthStatus.unauthenticated) {
-      context.go(AppRoutes.login);
-    } else if (state.failure != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.homeLogoutError)));
-    }
   }
 }
 

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocket_wallet/core/widgets/load_error.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/transactions_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/empty_transactions.dart';
-import 'package:pocket_wallet/features/home/presentation/widgets/load_error.dart';
 import 'package:pocket_wallet/features/home/presentation/widgets/transaction_tile.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
 
@@ -74,7 +74,7 @@ class const _LoadMoreFooter({required final bool failed})
             ? TextButton(
                 onPressed: () =>
                     context.read<TransactionsCubit>().retryLoadMore(),
-                child: Text(context.l10n.homeRetryButton),
+                child: Text(context.l10n.retryButton),
               )
             : const SizedBox.square(
                 dimension: 24,

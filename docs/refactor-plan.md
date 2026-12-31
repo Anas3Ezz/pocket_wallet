@@ -10,9 +10,9 @@ Goal: find where each SOLID principle already holds and where it bends, then ref
 | Other numbers in Arabic | Western `0-9` for phone numbers, dates and the code countdown | Only amounts switch to Arabic digits. |
 | Picking the language | In-app switch now, saved after restart | Users can choose a language that differs from the phone's. |
 | Spanish (`app_es.arb`) | Remove first, in its own PR | Template leftover. The app targets Egypt: English and Arabic only. |
-| Arabic font | IBM Plex Sans Arabic via `google_fonts` | Pairs with Inter. No new dependency. |
+| Arabic font | IBM Plex Sans Arabic, bundled in `fonts/` with Inter | Pairs with Inter. Real bold weights, and no download. |
 | Saving the language | `shared_preferences` (new dependency, added in step 7) | The right tool for a setting that is not secret. It can also hold the "first run" flag that fixes the iOS reinstall issue. |
-| Where the switch lives | A language button in the Login and Home app bars | Profile (Story 6) does not exist yet. The switch moves there later. |
+| Where the switch lives | A language button on Login, a language choice in Profile | Profile cannot be reached before logging in. |
 
 ---
 
@@ -100,7 +100,7 @@ The current code works, and the change adds nothing for users.
 - Domain: `AppLanguage { en, ar }` (no Flutter `Locale` in domain), a `SettingsRepository` interface, `GetLanguageUseCase` and `SaveLanguageUseCase`.
 - Data: the repository implementation on `shared_preferences`.
 - Presentation: `LocaleCubit`. `App` reads it and sets `MaterialApp.router(locale: ...)`.
-- UI: a language button in the Login and Home app bars.
+- UI: a language button on Login and a language choice in Profile.
 
 ### 8. Build Arabic
 
@@ -114,4 +114,4 @@ The current code works, and the change adds nothing for users.
 
 - Arabic digits for phone numbers, dates and countdowns.
 - Real backend (Dart Frog).
-- Profile screen (Story 6). It will host the language switch later.
+- Profile screen (Story 6), built after this plan.

@@ -1,8 +1,6 @@
 {
     "@@locale": "ar",
     "homeAppBarTitle": "الرئيسية",
-    "homeLogoutTooltip": "تسجيل الخروج",
-    "homeLogoutError": "تعذّر تسجيل الخروج. حاول مرة أخرى",
     "homeBalanceLabel": "الرصيد",
     "homeSendMoneyButton": "إرسال الأموال",
     "homeRecentTransactionsTitle": "أحدث المعاملات",
@@ -11,7 +9,7 @@
     "homeEmptySubtitle": "ستظهر معاملاتك هنا",
     "homeTransactionTo": "إلى: {name}",
     "homeTransactionFrom": "من: {name}",
-    "homeRetryButton": "إعادة المحاولة",
+    "retryButton": "إعادة المحاولة",
     "transactionsTitle": "المعاملات",
     "errorNetwork": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى",
     "errorServer": "نواجه مشكلة في خوادمنا، حاول مرة أخرى لاحقًا",
@@ -37,5 +35,18 @@
     "otpTitle": "أدخل الرمز",
     "createPinSubtitle": "ستستخدمه لفتح محفظتك وتأكيد المدفوعات",
     "languageSwitchButton": "English",
-    "languageSaveError": "تعذّر حفظ اللغة. حاول مرة أخرى"
+    "languageSaveError": "تعذّر حفظ اللغة. حاول مرة أخرى",
+    "cancelButton": "إلغاء",
+    "profileTitle": "الملف الشخصي",
+    "profileLanguageLabel": "اللغة",
+    "profileEditNameTitle": "تعديل الاسم",
+    "profileSaveButton": "حفظ",
+    "profileSaveNameError": "تعذّر حفظ الاسم. حاول مرة أخرى",
+    "logoutButton": "تسجيل الخروج",
+    "logoutConfirmTitle": "تسجيل الخروج؟",
+    "logoutConfirmMessage": "ستحتاج إلى رمز جديد لتسجيل الدخول.",
+    "logoutError": "تعذّر تسجيل الخروج. حاول مرة أخرى",
+    "languageEnglish": "English",
+    "languageArabic": "العربية",
+    "profileNameLabel": "الاسم"
 }

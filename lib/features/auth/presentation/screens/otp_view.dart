@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/app/router/app_routes.dart';
 import 'package:pocket_wallet/core/di/injection.dart';
 import 'package:pocket_wallet/core/error/failure_message.dart';
+import 'package:pocket_wallet/core/phone/phone_formatter.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/bloc/otp_cubit.dart';
 import 'package:pocket_wallet/features/auth/presentation/widgets/auth_header.dart';
@@ -108,7 +109,7 @@ class _OtpViewState extends State<OtpView> {
                 AuthHeader(
                   icon: Icons.sms_outlined,
                   title: l10n.otpTitle,
-                  subtitle: l10n.otpSentTo(_formatPhone(widget.phone)),
+                  subtitle: l10n.otpSentTo(formatPhone(widget.phone)),
                 ),
                 const SizedBox(height: 40),
                 ValueListenableBuilder<int>(
@@ -159,10 +160,4 @@ class _OtpViewState extends State<OtpView> {
       ),
     );
   }
-}
-
-String _formatPhone(String phone) {
-  final digits = phone.substring(3);
-  return '\u2066+20 ${digits.substring(0, 2)} ${digits.substring(2, 6)} '
-      '${digits.substring(6)}\u2069';
 }

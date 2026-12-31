@@ -31,8 +31,11 @@ void main() {
     getIt.registerSingleton<SharedPreferencesAsync>(preferences);
   });
 
-  Future<void> logIn(WidgetTester tester) async {
-    await tester.enterText(find.byType(TextField), '01012345678');
+  Future<void> logIn(
+    WidgetTester tester, {
+    String phone = '01012345678',
+  }) async {
+    await tester.enterText(find.byType(TextField), phone);
     await tester.tap(find.text('Send code'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
@@ -43,6 +46,16 @@ void main() {
     await tester.tapPin('482915');
     await tester.pumpAndSettle();
     await tester.tapPin('482915');
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> logOut(WidgetTester tester) async {
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Log out'));
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();
   }
 
@@ -98,8 +111,7 @@ void main() {
       await tester.pumpAndSettle();
       await logIn(tester);
       await createPin(tester);
-      await tester.tap(find.byTooltip('Log out'));
-      await tester.pumpAndSettle();
+      await logOut(tester);
 
       await logIn(tester);
 
@@ -157,8 +169,7 @@ void main() {
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Log out'));
-      await tester.pumpAndSettle();
+      await logOut(tester);
 
       expect(_currentPath(), AppRoutes.login);
     });
@@ -167,8 +178,7 @@ void main() {
       getIt<AuthCubit>().codeVerified(hasPin: true);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Log out'));
-      await tester.pumpAndSettle();
+      await logOut(tester);
 
       _router.go(AppRoutes.home);
       await tester.pumpAndSettle();
@@ -185,21 +195,82 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_currentPath(), AppRoutes.transactions);
-      expect(find.text('Transactions'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Transactions'), findsOneWidget);
       expect(find.text('To: Ahmed'), findsOneWidget);
     });
 
-    testWidgets('returns home from the transactions', (tester) async {
+    testWidgets('returns home from the transactions tab', (tester) async {
       getIt<AuthCubit>().codeVerified(hasPin: true);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
       await tester.tap(find.text('See all'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
 
       expect(_currentPath(), AppRoutes.home);
+    });
+
+    testWidgets('keeps the scroll position when switching tabs', (
+      tester,
+    ) async {
+      getIt<AuthCubit>().codeVerified(hasPin: true);
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Transactions'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('To: Ahmed'), findsNothing);
+
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Transactions'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('To: Ahmed'), findsNothing);
+    });
+
+    testWidgets('keeps an edited name after logging in again', (tester) async {
+      tester.useSmallPhoneScreen();
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await logIn(tester);
+      await createPin(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Edit name'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Sara Ahmed');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await logOut(tester);
+
+      await logIn(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sara Ahmed'), findsOneWidget);
+    });
+
+    testWidgets('shows the new phone after logging in with another number', (
+      tester,
+    ) async {
+      tester.useSmallPhoneScreen();
+      await tester.pumpWidget(const App());
+      await tester.pumpAndSettle();
+      await logIn(tester);
+      await createPin(tester);
+      await logOut(tester);
+
+      await logIn(tester, phone: '01198765432');
+      await createPin(tester);
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('+20 11 9876 5432'), findsOneWidget);
     });
 
     testWidgets('loads every transaction while scrolling', (tester) async {
@@ -265,18 +336,36 @@ void main() {
       expect(Directionality.of(tester.element(title)), TextDirection.rtl);
     });
 
-    testWidgets('switches home back to English', (tester) async {
+    testWidgets('switches the language from profile and back', (tester) async {
       getIt<AuthCubit>().codeVerified(hasPin: true);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(NavigationDestination, 'Profile'));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('العربية'));
       await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'الملف الشخصي'), findsOneWidget);
 
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
-
-      expect(find.text('Balance'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Profile'), findsOneWidget);
     });
+
+    for (final tab in ['Transactions', 'Profile']) {
+      testWidgets('system back on $tab returns home', (tester) async {
+        getIt<AuthCubit>().codeVerified(hasPin: true);
+        await tester.pumpWidget(const App());
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(NavigationDestination, tab));
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        expect(_currentPath(), AppRoutes.home);
+      });
+    }
 
     testWidgets('saves the chosen language', (tester) async {
       await tester.pumpWidget(const App());

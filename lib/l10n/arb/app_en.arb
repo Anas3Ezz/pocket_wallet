@@ -4,14 +4,6 @@
     "@homeAppBarTitle": {
         "description": "Title of the Home page"
     },
-    "homeLogoutTooltip": "Log out",
-    "@homeLogoutTooltip": {
-        "description": "Tooltip of the log out button on the Home page"
-    },
-    "homeLogoutError": "Couldn't log out. Try again",
-    "@homeLogoutError": {
-        "description": "Shown when logging out fails"
-    },
     "homeBalanceLabel": "Balance",
     "@homeBalanceLabel": {
         "description": "Label above the balance amount"
@@ -54,8 +46,8 @@
             }
         }
     },
-    "homeRetryButton": "Try again",
-    "@homeRetryButton": {
+    "retryButton": "Try again",
+    "@retryButton": {
         "description": "Button that loads again after an error"
     },
     "transactionsTitle": "Transactions",
@@ -176,5 +168,57 @@
     "languageSaveError": "Couldn't save your language. Try again",
     "@languageSaveError": {
         "description": "Shown when the chosen language can't be saved"
+    },
+    "cancelButton": "Cancel",
+    "@cancelButton": {
+        "description": "Button that closes a dialog without changes"
+    },
+    "profileTitle": "Profile",
+    "@profileTitle": {
+        "description": "Title of the Profile page and its tab"
+    },
+    "profileLanguageLabel": "Language",
+    "@profileLanguageLabel": {
+        "description": "Label above the language choice"
+    },
+    "profileEditNameTitle": "Edit name",
+    "@profileEditNameTitle": {
+        "description": "Title of the edit name dialog and tooltip of its button"
+    },
+    "profileSaveButton": "Save",
+    "@profileSaveButton": {
+        "description": "Button that saves the new name"
+    },
+    "profileSaveNameError": "Couldn't save your name. Try again",
+    "@profileSaveNameError": {
+        "description": "Shown when saving the name fails"
+    },
+    "logoutButton": "Log out",
+    "@logoutButton": {
+        "description": "Button that logs the user out"
+    },
+    "logoutConfirmTitle": "Log out?",
+    "@logoutConfirmTitle": {
+        "description": "Title of the log out confirmation"
+    },
+    "logoutConfirmMessage": "You will need a new code to log in.",
+    "@logoutConfirmMessage": {
+        "description": "Message of the log out confirmation"
+    },
+    "logoutError": "Couldn't log out. Try again",
+    "@logoutError": {
+        "description": "Shown when logging out fails"
+    },
+    "languageEnglish": "English",
+    "@languageEnglish": {
+        "description": "English in the language choice"
+    },
+    "languageArabic": "العربية",
+    "@languageArabic": {
+        "description": "Arabic in the language choice"
+    },
+    "profileNameLabel": "Name",
+    "@profileNameLabel": {
+        "description": "Label of the name field"
     }
 }
