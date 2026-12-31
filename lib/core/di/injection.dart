@@ -20,6 +20,11 @@ import 'package:pocket_wallet/features/home/domain/usecases/get_home_data_usecas
 import 'package:pocket_wallet/features/home/domain/usecases/get_transactions_usecase.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/home_cubit.dart';
 import 'package:pocket_wallet/features/home/presentation/bloc/transactions_cubit.dart';
+import 'package:pocket_wallet/features/profile/data/repos/local_profile_repository.dart';
+import 'package:pocket_wallet/features/profile/domain/repos/profile_repository.dart';
+import 'package:pocket_wallet/features/profile/domain/usecases/get_profile_usecase.dart';
+import 'package:pocket_wallet/features/profile/domain/usecases/save_name_usecase.dart';
+import 'package:pocket_wallet/features/profile/presentation/bloc/profile_cubit.dart';
 import 'package:pocket_wallet/features/settings/data/repos/local_settings_repository.dart';
 import 'package:pocket_wallet/features/settings/domain/repos/settings_repository.dart';
 import 'package:pocket_wallet/features/settings/domain/usecases/get_language_usecase.dart';
@@ -55,6 +60,12 @@ void configureDependencies() {
     ..registerFactory(() => LoginCubit(getIt()))
     ..registerFactory(() => OtpCubit(getIt(), getIt()))
     ..registerFactory(() => CreatePinCubit(getIt()))
+    ..registerLazySingleton<ProfileRepository>(
+      () => LocalProfileRepository(getIt(), getIt()),
+    )
+    ..registerLazySingleton(() => GetProfileUseCase(getIt()))
+    ..registerLazySingleton(() => SaveNameUseCase(getIt()))
+    ..registerFactory(() => ProfileCubit(getIt(), getIt()))
     ..registerLazySingleton(SharedPreferencesAsync.new)
     ..registerLazySingleton<SettingsRepository>(
       () => LocalSettingsRepository(getIt()),

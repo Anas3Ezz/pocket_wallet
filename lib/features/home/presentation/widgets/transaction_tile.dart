@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_wallet/core/money/money_formatter.dart';
 import 'package:pocket_wallet/core/theme/app_theme.dart';
+import 'package:pocket_wallet/core/widgets/icon_tile.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction.dart';
 import 'package:pocket_wallet/features/home/domain/entities/transaction_type.dart';
 import 'package:pocket_wallet/l10n/l10n.dart';
@@ -26,18 +27,9 @@ class const TransactionTile({required final Transaction transaction, super.key})
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Icon(
-          isMoneyIn ? Icons.south_west_rounded : Icons.north_east_rounded,
-          color: accent,
-          size: 20,
-        ),
+      leading: IconTile(
+        icon: isMoneyIn ? Icons.south_west_rounded : Icons.north_east_rounded,
+        color: accent,
       ),
       title: Text(
         isMoneyIn

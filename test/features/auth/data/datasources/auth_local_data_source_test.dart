@@ -34,6 +34,12 @@ void main() {
       expect(await dataSource.hasSession(), isTrue);
     });
 
+    test('returns the phone of the session', () async {
+      await dataSource.saveSession(phone);
+
+      expect(await dataSource.sessionPhone(), phone);
+    });
+
     test('forgets the session when cleared', () async {
       await dataSource.saveSession(phone);
 

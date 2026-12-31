@@ -15,6 +15,8 @@ class AuthLocalDataSource {
 
   Future<bool> hasSession() => _storage.containsKey(key: _sessionKey);
 
+  Future<String?> sessionPhone() => _storage.read(key: _sessionKey);
+
   Future<void> saveSession(String phone) =>
       _storage.write(key: _sessionKey, value: phone);
 

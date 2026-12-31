@@ -18,7 +18,7 @@ class const LoadError({
           const SizedBox(height: 8),
           FilledButton(
             onPressed: onRetry,
-            child: Text(context.l10n.homeRetryButton),
+            child: Text(context.l10n.retryButton),
           ),
         ],
       ),
